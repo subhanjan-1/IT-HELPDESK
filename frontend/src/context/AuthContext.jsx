@@ -1,58 +1,95 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8081').replace(
+  /\/+$/,
+  ''
+)
 const TOKEN_KEY = 'it_helpdesk_token'
-const USER_KEY = 'it_helpdesk_user'
-
-const ENV_USER_ID = import.meta.env.VITE_USER_ID || ''
-const ENV_USER_PASS = import.meta.env.VITE_USER_PASS || ''
 
 const AuthContext = createContext(null)
 
-const readStoredUser = () => {
-  try {
-    const raw = localStorage.getItem(USER_KEY)
-    return raw ? JSON.parse(raw) : null
-  } catch {
-    return null
-  }
-}
+const getErrorMessage = (payload, fallback) =>
+  payload?.message || payload?.detail || fallback
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY))
-  const [user, setUser] = useState(() => readStoredUser())
-  const loading = false
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)))
 
-  const login = async (userId, password, expectedRole = 'user') => {
-    if (expectedRole === 'admin') {
-      throw new Error('Admin login is not configured yet.')
+  useEffect(() => {
+    if (!token) {
+      setLoading(false)
+      return
     }
 
-    if (userId !== ENV_USER_ID || password !== ENV_USER_PASS) {
-      throw new Error('Invalid User ID or password.')
+    let cancelled = false
+    fetch(`${API_BASE_URL}/auth/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Session expired')
+        const body = await res.json()
+        return body?.data || body
+      })
+      .then((profile) => {
+        if (!cancelled) setUser(profile)
+      })
+      .catch(() => {
+        if (!cancelled) {
+          localStorage.removeItem(TOKEN_KEY)
+          setToken(null)
+          setUser(null)
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [token])
+
+  const login = async (username, password, role = 'user') => {
+    const res = await fetch(`${API_BASE_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password, role }),
+    })
+
+    const body = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      throw new Error(getErrorMessage(body, 'Invalid username or password.'))
     }
 
-    const sessionUser = {
-      id: userId,
-      email: userId,
-      full_name: userId,
-      role: 'user',
-    }
-    const sessionToken = `local-${userId}`
-
-    localStorage.setItem(TOKEN_KEY, sessionToken)
-    localStorage.setItem(USER_KEY, JSON.stringify(sessionUser))
-    setToken(sessionToken)
-    setUser(sessionUser)
-    return sessionUser
+    const authData = body?.data || body
+    localStorage.setItem(TOKEN_KEY, authData.access_token)
+    setToken(authData.access_token)
+    setUser(authData.user)
+    return authData.user
   }
 
-  const register = async () => {
-    throw new Error('Registration is disabled while using .env login.')
+  const register = async (username, password) => {
+    const res = await fetch(`${API_BASE_URL}/auth/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    })
+
+    const body = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      throw new Error(getErrorMessage(body, 'Registration failed.'))
+    }
+
+    const authData = body?.data || body
+    localStorage.setItem(TOKEN_KEY, authData.access_token)
+    setToken(authData.access_token)
+    setUser(authData.user)
+    return authData.user
   }
 
   const logout = () => {
     localStorage.removeItem(TOKEN_KEY)
-    localStorage.removeItem(USER_KEY)
     setToken(null)
     setUser(null)
   }

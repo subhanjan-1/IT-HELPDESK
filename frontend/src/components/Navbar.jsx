@@ -44,7 +44,7 @@ export function Navbar() {
               >
                 Dashboard
               </Link>
-              <span className="hidden text-xs text-[#475D7A] sm:inline">{user?.email}</span>
+              <span className="hidden text-xs text-[#475D7A] sm:inline">{user?.username}</span>
               <button
                 type="button"
                 onClick={handleLogout}

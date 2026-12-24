@@ -1,9 +1,44 @@
-node_modules
+# Environment & secrets
 .env
-.env
+.env.local
+.env.*.local
+
+# Frontend (Node / Vite)
+node_modules/
+dist/
+*.local
+
+# Backend (Python)
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
 .venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Databases & runtime data
 database/*.sqlite
 database/*.sqlite-shm
 database/*.sqlite-wal
+*.db
+data/uploads/
+data/chroma_db/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+*.db
+data/uploads/
+data/chroma_db/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

@@ -7,7 +7,7 @@ export function LoginForm({ role = 'user' }) {
   const { login } = useAuth()
   const navigate = useNavigate()
 
-  const [userId, setUserId] = useState('')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -17,7 +17,7 @@ export function LoginForm({ role = 'user' }) {
     setError('')
     setSubmitting(true)
     try {
-      const user = await login(userId.trim(), password, isAdminLogin ? 'admin' : 'user')
+      const user = await login(username.trim(), password, isAdminLogin ? 'admin' : 'user')
       navigate(user.role === 'admin' ? '/admin' : '/home', { replace: true })
     } catch (err) {
       setError(err.message || 'Sign in failed.')
@@ -52,16 +52,17 @@ export function LoginForm({ role = 'user' }) {
         )}
 
         <div>
-          <label htmlFor="userId" className="mb-1 block text-xs font-medium text-[#0B1628]">
-            {isAdminLogin ? 'Admin ID' : 'User ID'}
+          <label htmlFor="username" className="mb-1 block text-xs font-medium text-[#0B1628]">
+            Username
           </label>
           <input
-            id="userId"
+            id="username"
             type="text"
             required
-            value={userId}
-            onChange={(e) => setUserId(e.target.value)}
-            placeholder={isAdminLogin ? 'Enter admin ID' : 'Enter user ID (e.g. ABC)'}
+            autoComplete="username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder={isAdminLogin ? 'Enter admin username' : 'Enter username'}
             className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-2 text-sm text-[#0B1628] outline-none focus:border-[#1B3A63]"
           />
         </div>
@@ -74,6 +75,7 @@ export function LoginForm({ role = 'user' }) {
             id="password"
             type="password"
             required
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Enter your password"

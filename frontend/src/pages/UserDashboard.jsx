@@ -11,7 +11,7 @@ export function UserDashboard() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-12">
         <h1 className="text-2xl font-bold text-[#0B1628]">User Dashboard</h1>
         <p className="mt-2 text-sm text-[#475D7A]">
-          Signed in as <span className="font-medium text-[#0B1628]">{user?.email}</span> (
+          Signed in as <span className="font-medium text-[#0B1628]">{user?.username}</span> (
           {user?.role}).
         </p>
       </main>

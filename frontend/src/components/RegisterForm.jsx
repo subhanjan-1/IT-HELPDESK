@@ -6,8 +6,7 @@ export function RegisterForm() {
   const { register } = useAuth()
   const navigate = useNavigate()
 
-  const [fullName, setFullName] = useState('')
-  const [email, setEmail] = useState('')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -17,8 +16,8 @@ export function RegisterForm() {
     setError('')
     setSubmitting(true)
     try {
-      const data = await register(fullName.trim(), email.trim(), password)
-      navigate(data.access_token ? '/dashboard' : '/login', { replace: true })
+      await register(username.trim(), password)
+      navigate('/home', { replace: true })
     } catch (err) {
       setError(err.message || 'Registration failed.')
     } finally {
@@ -48,31 +47,19 @@ export function RegisterForm() {
         )}
 
         <div>
-          <label htmlFor="fullName" className="mb-1 block text-xs font-medium text-[#0B1628]">
-            Full Name
+          <label htmlFor="reg-username" className="mb-1 block text-xs font-medium text-[#0B1628]">
+            Username
           </label>
           <input
-            id="fullName"
+            id="reg-username"
             type="text"
             required
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            placeholder="Your full name"
-            className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-2 text-sm text-[#0B1628] outline-none focus:border-[#1B3A63]"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="reg-email" className="mb-1 block text-xs font-medium text-[#0B1628]">
-            Email
-          </label>
-          <input
-            id="reg-email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="name@company.com"
+            minLength={3}
+            maxLength={50}
+            pattern="^[a-zA-Z0-9_]+$"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="Letters, numbers, underscores (min 3)"
             className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-2 text-sm text-[#0B1628] outline-none focus:border-[#1B3A63]"
           />
         </div>
@@ -85,10 +72,11 @@ export function RegisterForm() {
             id="reg-password"
             type="password"
             required
-            minLength={6}
+            minLength={8}
+            maxLength={128}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Minimum 6 characters"
+            placeholder="Minimum 8 characters"
             className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-2 text-sm text-[#0B1628] outline-none focus:border-[#1B3A63]"
           />
         </div>
