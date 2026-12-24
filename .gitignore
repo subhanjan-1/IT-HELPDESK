@@ -1,2 +1,9 @@
 node_modules
 .env
+.env
+__pycache__/
+*.pyc
+.venv/
+database/*.sqlite
+database/*.sqlite-shm
+database/*.sqlite-wal
