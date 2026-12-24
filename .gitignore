@@ -4,6 +4,8 @@ node_modules
 __pycache__/
 *.pyc
 .venv/
-database/*.sqlite
-database/*.sqlite-shm
-database/*.sqlite-wal
+server/database/*.sqlite
+server/database/*.sqlite-shm
+server/database/*.sqlite-wal
+server/database/
+
