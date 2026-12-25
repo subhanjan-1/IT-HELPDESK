@@ -1,10 +1,11 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.config.db_config import Base, engine
 from src.exception_handlers import register_exception_handlers
+from src.helper.azure_doc_upload import upload_document
 from src.models import User
 from src.routes.user import router as user_router
 from src.schemas.response_schema import ApiResponse
@@ -45,4 +46,14 @@ def health():
         success=True,
         message="Service is running",
         data={"status": "ok"},
+    )
+
+
+@app.post("/upload")
+def upload(file: UploadFile = File(...)):
+    metadata = upload_document(file)
+    return ApiResponse(
+        success=True,
+        message="File uploaded successfully",
+        data=metadata,
     )
