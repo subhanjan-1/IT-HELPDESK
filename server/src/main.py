@@ -6,11 +6,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from src.config.db_config import Base, engine
 from src.exception_handlers import register_exception_handlers
 from src.models import User
+from src.models.user_model import User
+from src.models.document_model import Document
 from src.routes.user import router as user_router
 from src.schemas.response_schema import ApiResponse
-from server.src.routes.rag_documents_upload_demo_testing import (
-    router as documents_router,
-)
+from src.routes.documents import router as documents_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -39,7 +39,6 @@ register_exception_handlers(app)
 
 app.include_router(user_router)
 app.include_router(documents_router)
-
 
 @app.get("/health", response_model=ApiResponse[dict])
 def health():
