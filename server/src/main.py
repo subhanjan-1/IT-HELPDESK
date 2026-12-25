@@ -9,7 +9,7 @@ from src.helper.azure_doc_upload import upload_document
 from src.models import User
 from src.routes.user import router as user_router
 from src.schemas.response_schema import ApiResponse
-from server.src.routes.rag_documents_upload_demo_testing import router as documents_router
+from src.routes.rag_documents_upload_demo_testing import router as documents_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
