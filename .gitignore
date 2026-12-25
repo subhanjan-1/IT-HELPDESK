@@ -16,6 +16,12 @@ __pycache__/
 venv/
 .pytest_cache/
 .ruff_cache/
+server/.env
+server/venv/
+server/database/*.sqlite
+server/database/chroma_db/
+__pycache__/
+*.pyc
 
 # Databases & runtime data
 database/*.sqlite
@@ -24,6 +30,7 @@ database/*.sqlite-wal
 *.db
 data/uploads/
 data/chroma_db/
+server/database/chroma_db/
 
 # IDE & OS
 .vscode/
