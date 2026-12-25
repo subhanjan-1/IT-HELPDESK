@@ -75,6 +75,52 @@ Once the server starts, open:
 - **OpenAPI JSON:** http://127.0.0.1:8081/openapi.json
 - **Health Check:** http://127.0.0.1:8081/health
 
+## Uploading files to Azure Blob Storage
+
+There is a demo `POST /upload` route in `src/main.py` for checking that uploads reach Azure Blob Storage. Send the request as **multipart form data** with a file field named `file` (not as JSON). You can try it from Swagger UI at `/docs` by opening `POST /upload` and choosing a file.
+
+Install the multipart parser if it is not already installed:
+
+```bash
+python -m pip install python-multipart
+```
+
+The route calls `upload_document` from `src/helper/azure_doc_upload.py`. Any route that receives a FastAPI `UploadFile` can call the same helper; it uploads the file and returns metadata:
+
+```python
+from fastapi import File, UploadFile
+
+from src.helper.azure_doc_upload import upload_document
+
+
+@app.post("/some-route")
+def some_route(file: UploadFile = File(...)):
+    upload_metadata = upload_document(file)
+    # Continue the route's work using upload_metadata.
+    return upload_metadata
+```
+
+The helper accepts any file type and uploads the complete file without checking its extension. The response includes the generated blob name, original filename, content type, size, container, URL, ETag, and last modified time. For example:
+
+```json
+{
+  "success": true,
+  "message": "File uploaded successfully",
+  "data": {
+    "blob_name": "196ca2e4f4474dac93ccc509762f9d32.pdf",
+    "original_filename": "hr_policy.pdf",
+    "content_type": "application/pdf",
+    "size_bytes": 37741,
+    "container_name": "submissive",
+    "hosted_url": "https://subhojitblobstorage01.blob.core.windows.net/submissive/196ca2e4f4474dac93ccc509762f9d32.pdf",
+    "etag": "\"0x8DF6245C7BFFD04\"",
+    "last_modified": "2026-12-25T05:13:15Z"
+  }
+}
+```
+
+The container is private, so the `hosted_url` identifies the blob but does not grant public access to it. Use authorized access or a time-limited SAS URL when a user needs to open or download the file.
+
 ## Authentication APIs
 
 | Method | Endpoint | Description |

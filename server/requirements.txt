@@ -5,3 +5,4 @@ pydantic>=2.0
 python-dotenv
 PyJWT>=2.0,<3.0
 pwdlib[argon2]
+azure-storage-blob
