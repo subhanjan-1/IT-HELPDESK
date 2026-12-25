@@ -36,3 +36,14 @@ def upload_document(file: UploadFile) -> dict:
         "etag": upload_result.get("etag"),
         "last_modified": upload_result.get("last_modified"),
     }
+
+
+def delete_document(blob_name: str) -> dict:
+    """Delete a document from the configured Azure Blob container by name."""
+    blob_client = container_client.get_blob_client(blob_name)
+    blob_client.delete_blob()
+
+    return {
+        "blob_name": blob_name,
+        "deleted": True,
+    }
