@@ -181,71 +181,35 @@ python -m uvicorn src.main:app --reload --host 127.0.0.1 --port 8082
 - Never commit secrets or SQLite database files.
 - Use HTTPS, rate limiting, and database migrations for production deployment.
 
+---
 
+# RAG Module: Ingestion, Retrieval and Deletion
 
-# RAG Document Ingestion, Retrieval and Deletion
+## Overview
 
-This section documents the RAG functionality added to ResolveIQ. The existing authentication, user models, and login APIs remain unchanged. The new code adds document processing, vector indexing, searching, and vector deletion. `src/main.py`, `requirements.txt`, `.env.example`, and `.gitignore` were also updated for integration and configuration.
+ResolveIQ has a reusable RAG engine independent of where documents are stored. It accepts a unique document ID, the original filename, and actual file bytes. The engine extracts text, chunks it, embeds it, and stores searchable vectors in ChromaDB. It also retrieves relevant chunks and deletes vectors by document ID. This module **does not generate the final chatbot answer**.
 
-## 1. What Is Implemented?
+## RAG Files
 
-- Accept PDF or TXT **file bytes** and a document ID.
-- Extract PDF text directly from memory using **PyMuPDF**, without temporary files.
-- Decode TXT files as UTF-8 (including UTF-8 BOM).
-- Convert extracted text into LangChain `Document` objects with source metadata.
-- Split text using `RecursiveCharacterTextSplitter` (800 characters, 150 overlap).
-- Generate text embeddings using Google's `gemini-embedding-001` embedding model.
-- Store chunks and metadata in persistent **ChromaDB** using `langchain-chroma`.
-- Search the knowledge base and return relevant text, filenames, page numbers, chunk indices, and vector distances.
-- Re-index an existing document ID by writing a new version of its chunks and then removing the previous chunks.
-- Delete all indexed chunks belonging to a given document ID.
-
-**Not implemented here:** LLM answer generation, citation verification, ticket fallback, Azure Blob integration, SQLite document records, or a complete production document-management API. Those are separate integration tasks.
-
-## 2. Files and Responsibilities
-
-```text
-server/
-├── src/
-│   ├── config/
-│   │   ├── db_config.py                 # Existing SQLite configuration
-│   │   └── rag_config.py                # Gemini embeddings, splitter, ChromaDB
-│   ├── rag/
-│   │   ├── __init__.py
-│   │   ├── ingestion.py                 # PDF/TXT bytes -> indexed chunks
-│   │   ├── retrieval.py                 # Question -> relevant chunks
-│   │   └── deletion.py                  # Document ID -> remove vectors
-│   ├── routes/
-│   │   └── rag_documents_upload_demo_testing.py  # Temporary demo API
-│   └── main.py                          # Registers demo router
-├── database/
-│   ├── helpdesk.sqlite                  # Existing relational database
-│   └── chroma_db/                       # Persistent ChromaDB files
-├── .env
-└── requirements.txt
-```
-
-| File | What it does |
+| File | Purpose |
 |---|---|
-| `src/config/rag_config.py` | Reads RAG settings, initializes the Gemini embedding model, persistent Chroma collection, and shared text splitter. |
-| `src/rag/ingestion.py` | Extracts PDF/TXT text from bytes, splits it, attaches metadata, and indexes it. |
-| `src/rag/retrieval.py` | Searches indexed chunks using a text question and returns evidence and metadata. |
-| `src/rag/deletion.py` | Finds chunks by document ID and removes them from ChromaDB. |
-| `src/routes/rag_documents_upload_demo_testing.py` | Temporary Admin-protected FastAPI upload and delete routes used to verify integration. **Not the final document API.** |
+| `src/config/rag_config.py` | Shared Gemini embedding model, LangChain text splitter, and persistent ChromaDB collection |
+| `src/rag/ingestion.py` | PDF/TXT bytes to extracted text, chunks, embeddings, and vector records |
+| `src/rag/retrieval.py` | Question to relevant passages with source metadata |
+| `src/rag/deletion.py` | Remove all vectors for a document ID |
+| `src/routes/rag_documents_upload_demo_testing.py` | Temporary demonstration API only; do not register alongside final `/documents` routes |
 
-The vector database is stored under `server/database/chroma_db/`. Do not commit its generated files to Git.
+ChromaDB persists under `server/database/chroma_db/` and should be ignored by Git.
 
-## 3. Configuration and Dependencies
+## RAG Dependencies and Settings
 
-Install the project's existing requirements from `server/`:
+- `pymupdf` for PDF text extraction directly from bytes, without temporary files.
+- `langchain-core` for `Document` objects.
+- `langchain-text-splitters` for `RecursiveCharacterTextSplitter`.
+- `langchain-google-genai` for Gemini text embeddings.
+- `langchain-chroma` and `chromadb` for persistent vector indexing and retrieval.
 
-```powershell
-python -m pip install -r requirements.txt
-```
-
-The RAG module uses `langchain-core`, `langchain-text-splitters`, `langchain-google-genai`, `langchain-chroma`, `chromadb`, and `pymupdf`. The demo file-upload route also needs `python-multipart`.
-
-Add these settings to `server/.env` (keep the existing JWT and Admin settings):
+Environment settings (in `.env`, not committed):
 
 ```env
 GOOGLE_API_KEY=your_google_api_key
@@ -253,336 +217,326 @@ GOOGLE_EMBEDDING_MODEL=gemini-embedding-001
 CHROMA_COLLECTION_NAME=resolveiq_knowledge
 ```
 
-- Use the **same embedding model and collection** for ingestion and retrieval.
-- If the embedding model changes, rebuild the document vectors; do not mix incompatible embeddings in one collection.
-- Keep API keys in `.env`, not in source code or Git.
-- The ChromaDB directory is created automatically when the configuration is loaded.
+Current splitter settings: **800-character chunks**, **150-character overlap**. Default retrieval: **top 5**. The embedding model must stay consistent between ingestion and retrieval; changing it requires rebuilding the index.
 
-## 4. Main RAG Functions
+## RAG Function Reference
 
-### A. `ingest_document(document_id, filename, file_bytes)`
-
-Import:
+### `ingest_document(document_id, filename, file_bytes)`
 
 ```python
 from src.rag.ingestion import ingest_document
-```
 
-Inputs:
-
-| Parameter | Meaning | Example |
-|---|---|---|
-| `document_id` | Unique application document ID, eventually generated by SQLite | `101` |
-| `filename` | Original filename, including `.pdf` or `.txt` | `VPN_Guide.pdf` |
-| `file_bytes` | Actual file contents as Python `bytes` | `await file.read()` |
-
-Example:
-
-```python
 result = ingest_document(
     document_id=101,
     filename="VPN_Guide.pdf",
     file_bytes=file_bytes,
 )
-print(result)
 ```
 
-Illustrative response:
+- `document_id`: unique SQLite document ID (integer), converted to a string in Chroma metadata.
+- `filename`: actual PDF/TXT filename, used for type selection and citations.
+- `file_bytes`: real binary file content, not a path or URL.
 
-```json
-{
-  "document_id": 101,
-  "filename": "VPN_Guide.pdf",
-  "chunks_created": 3,
-  "message": "Document indexed successfully"
-}
-```
+For PDFs, PyMuPDF reads the bytes in memory and extracts text page by page. For TXT, Python decodes UTF-8 text. Empty documents are rejected. LangChain splits the resulting `Document` objects, preserves filename and 1-based page metadata, and Chroma embeds and indexes the chunks. Chunk metadata also includes `chunk_index` and `version`.
 
-Internally, it:
+Re-indexing the same ID writes new versioned chunk IDs before deleting old chunks. This avoids deleting old data before a failed embedding call, but it is **not fully atomic** if a process crashes or cleanup fails.
 
-1. Checks the filename extension (`.pdf` or `.txt`).
-2. For PDF, opens the bytes with `pymupdf.open(stream=file_bytes, filetype="pdf")` and extracts text page by page.
-3. For TXT, decodes bytes with `utf-8-sig`.
-4. Creates LangChain `Document` objects with `document_id`, `filename`, and 1-based `page` metadata. TXT uses page `1` as a placeholder.
-5. Rejects documents with no readable text.
-6. Splits text into chunks using the configured splitter.
-7. Adds `chunk_index` and a generated `version` to chunk metadata.
-8. Adds the chunks to ChromaDB. The configured embedding model generates their vectors automatically.
-9. Removes the previously indexed chunks for the same document ID after new chunks have been added.
-
-Chunk IDs are versioned, for example `101_6aec035a_0`. Reusing a document ID **replaces its existing indexed content**. For separate documents, always use separate IDs.
-
-**Current limitation:** The replacement is safer than deleting first, but is not fully atomic. If a process crashes or cleanup fails, both versions may temporarily remain. Avoid overlapping updates to the same document in the current demo.
-
-### B. `search_documents(question, top_k=5)`
-
-Import and use:
+### `search_documents(question, top_k=5)`
 
 ```python
 from src.rag.retrieval import search_documents
 
-results = search_documents(
-    question="How do I reset my VPN password?",
-    top_k=5,
-)
-
+results = search_documents("How do I reset my VPN password?", top_k=5)
 for item in results:
     print(item)
 ```
 
-It validates the question, creates a question embedding, and searches ChromaDB. `top_k` must be between 1 and 20; an empty question is rejected. If the collection is empty, it returns `[]`.
+Returns a list of dictionaries containing `content`, `document_id`, `filename`, `page`, `chunk_index`, and `distance`. An empty collection returns `[]`; blank questions and `top_k` outside 1–20 are rejected. **Distance is a vector distance, not an answer-confidence percentage.** The future chatbot must check whether the retrieved evidence actually answers the question.
 
-Each returned dictionary contains:
-
-```json
-{
-  "content": "Relevant text from the document...",
-  "document_id": "101",
-  "filename": "VPN_Guide.pdf",
-  "page": 2,
-  "chunk_index": 0,
-  "distance": 0.48
-}
-```
-
-The example values are illustrative. **Distance is not a confidence percentage.** Smaller distances generally mean closer vector matches, but a close match does not prove the text answers the question. The future chatbot must check answerability and generate a grounded response or safe fallback.
-
-### C. `delete_document(document_id)`
-
-Import and use:
+### `delete_document(document_id)`
 
 ```python
 from src.rag.deletion import delete_document
 
 result = delete_document(101)
-print(result)
 ```
 
-It finds all ChromaDB chunks whose metadata has `document_id="101"`, deletes those vector records, and returns a count. If no chunks exist, it returns a zero-deletion result.
+Deletes matching chunks from ChromaDB only. Azure Blob deletion and SQLite record deletion are handled by the document-management API.
 
-**This function only deletes vectors.** It does not delete an Azure Blob file or a SQLite document record. The final document-management API must coordinate all three.
+## How to Provide Bytes from Different Sources
 
-## 5. Using RAG with Different Document Sources
-
-The RAG function accepts **bytes**, not a local path or Blob URL. Only the way we obtain those bytes changes.
-
-### A. Local PDF
-
-From the `server/` directory, with a PDF stored at `documents/VPN_Guide.pdf`:
+### Local PDF or TXT
 
 ```python
 from pathlib import Path
 from src.rag.ingestion import ingest_document
 
-path = Path("documents/VPN_Guide.pdf")
-result = ingest_document(
-    document_id=101,
-    filename=path.name,
-    file_bytes=path.read_bytes(),
-)
-print(result)
+path = Path("documents/VPN_Guide.pdf")  # Or a .txt file
+result = ingest_document(101, path.name, path.read_bytes())
 ```
 
-### B. Local TXT
-
-```python
-from pathlib import Path
-from src.rag.ingestion import ingest_document
-
-path = Path("documents/Password_Reset.txt")
-result = ingest_document(
-    document_id=102,
-    filename=path.name,
-    file_bytes=path.read_bytes(),
-)
-print(result)
-```
-
-The same ingestion function handles both extensions. No temporary PDF/TXT files are created by the RAG module.
-
-### C. File uploaded to FastAPI
-
-In an existing Admin-protected route, the integration is simply:
+### FastAPI upload
 
 ```python
 file_bytes = await file.read()
-
-result = ingest_document(
-    document_id=document.id,  # Real ID created in SQLite
-    filename=file.filename,
-    file_bytes=file_bytes,
-)
+result = ingest_document(document.document_id, file.filename, file_bytes)
 ```
 
-The actual upload endpoint must validate file type, size, and content and ensure the current user is an Admin. `document` in this example is a record created by the future document-management module.
-
-### D. Azure Blob Storage: Initial upload
-
-**Recommended workflow:** React uploads the file to FastAPI. FastAPI reads the bytes once, saves the original to Azure Blob, then automatically calls RAG ingestion using the **same bytes already in memory**. No second Blob download is needed.
-
-```python
-file_bytes = await file.read()
-
-# Your document-management code creates a SQLite record first.
-# Azure upload function is provided by the Blob module.
-blob_path = upload_to_azure(
-    document_id=document.id,
-    filename=file.filename,
-    file_bytes=file_bytes,
-)
-
-result = ingest_document(
-    document_id=document.id,
-    filename=file.filename,
-    file_bytes=file_bytes,
-)
-```
-
-`upload_to_azure` is a **placeholder integration function**, not a function supplied by the RAG module. Azure upload does not consume or erase `file_bytes`.
-
-### E. Azure Blob Storage: Later re-indexing
-
-If a file already exists only in Azure, download its bytes using the Azure Blob SDK or your friend's Blob service:
+### Azure Blob re-indexing
 
 ```python
 file_bytes = blob_client.download_blob().readall()
-
-result = ingest_document(
-    document_id=document.id,
-    filename=document.filename,
-    file_bytes=file_bytes,
-)
+result = ingest_document(document.document_id, document.document_name, file_bytes)
 ```
 
-`blob_client` and `document` are supplied by the Azure/document-management code. This is useful for retries, recovering an index, or rebuilding embeddings.
+`blob_client` and `document` come from the document-management integration. For an initial upload, **reuse the bytes FastAPI already read**; there is no need to download the file again from Azure.
 
-## 6. SQLite, Azure Blob, and ChromaDB: Who Stores What?
+## RAG Testing Already Observed
 
-| System | Stores |
+- TXT ingestion, retrieval and deletion succeeded.
+- In-memory PDF ingestion and source metadata succeeded.
+- Re-indexing the same document ID replaced the previous indexed content in the test.
+- A real PDF uploaded through the temporary Swagger API created three chunks and was retrieved successfully.
+- ChromaDB deletion returned no remaining chunks for the tested ID.
+
+These are observed demo tests, **not a complete production test suite**. Persistence across independent restarts, concurrent re-indexing, and recovery after partial failures still need explicit verification.
+
+---
+
+# Document Management and Azure Blob Integration
+
+## Current Scope and Status
+
+The document-management backend has been designed and coded to connect SQLite document records, Azure Blob original-file storage, and the existing RAG engine. The final routes and uploader response changes were prepared; **full Azure + SQLite + RAG end-to-end success has not yet been confirmed in this conversation**.
+
+| Component | Status |
 |---|---|
-| SQLite | Document ID, original filename, Blob path, indexing status, upload timestamp |
-| Azure Blob Storage | Original PDF/TXT file bytes |
-| ChromaDB | Extracted text chunks, embeddings, document ID, filename, page, version, chunk index |
+| Existing JWT authentication and Admin authorization | Previously implemented |
+| Azure Blob connection configuration | Implemented by teammate |
+| Azure Blob upload and delete helpers | Implemented by teammate |
+| RAG ingestion, retrieval, vector deletion | Implemented and separately tested |
+| SQLAlchemy document model and repository | Code prepared; verify startup/database creation |
+| Pydantic upload and response schemas | Code prepared |
+| Final upload/list/detail/delete APIs | Code prepared; integration testing pending |
+| Automatic RAG ingestion after Blob upload | Wired in route code; test pending |
+| Filename duplicate prevention | Proposed repository/route checks; verify applied and tested |
 
-The **application document ID comes from SQLite**, not Azure Blob. A Blob name/path identifies the stored object but is not the primary application ID.
+## Document Management Files
 
-Suggested `Documents` table fields for the document-management module:
+```text
+server/src/
+├── config/
+│   ├── db_config.py
+│   ├── azure_blob_config.py
+│   └── rag_config.py
+├── helper/
+│   └── azure_doc_upload.py
+├── models/
+│   ├── user_model.py
+│   └── document_model.py
+├── repositories/
+│   ├── user_repositories.py
+│   └── document_repository.py
+├── schemas/
+│   ├── response_schema.py
+│   ├── user_schema.py
+│   └── document_schema.py
+├── routes/
+│   ├── user.py
+│   └── documents.py
+└── rag/
+    ├── ingestion.py
+    ├── retrieval.py
+    └── deletion.py
+```
 
-| Field | Purpose |
+### `src/config/azure_blob_config.py`
+
+Reads `AZURE_STORAGE_CONNECTION_STRING` and `AZURE_STORAGE_CONTAINER_NAME` from `.env`, initializes `BlobServiceClient`, and exposes `container_client`. Keep the container private and never commit connection strings.
+
+### `src/helper/azure_doc_upload.py`
+
+- `upload_document(file: UploadFile)` uploads a file stream under a UUID-based Blob name and returns `blob_name`, `original_filename`, `content_type`, `size_bytes`, `container_name`, `hosted_url`, `etag`, and `last_modified`.
+- `delete_document(blob_name)` removes the specified Azure Blob object.
+
+The Blob name is **not** the SQLite document ID. The SQLite record stores their relationship.
+
+### `src/models/document_model.py`
+
+The proposed `documents` table uses:
+
+| Column | Meaning |
 |---|---|
-| `id` | Unique integer primary key |
-| `filename` | Original uploaded filename |
-| `blob_path` | Private Azure Blob object location |
-| `status` | `Processing`, `Indexed`, or `Failed` |
+| `document_id` | SQLite-generated primary key |
+| `document_name` | Original uploaded filename from `file.filename`; not typed separately |
+| `document_description` | Description entered by Admin |
+| `document_blob_name` | UUID-based Azure Blob object name |
+| `document_hosted_url` | Blob URL (not necessarily publicly accessible) |
+| `document_size` | Size in bytes |
+| `document_container_name` | Azure container name |
+| `document_status` | `Processing`, `Indexed`, `Failed` |
+| `uploaded_by` | Foreign key to `users.id` |
 | `uploaded_at` | Upload timestamp |
 
-Use the same ID in all systems: SQLite `id=101`, Blob path such as `documents/101/VPN_Guide.pdf`, and Chroma metadata `document_id="101"`.
+The `Document` model should define `uploader = relationship("User")` so responses can include the uploader's username and role without duplicating those fields in the database. Ensure `Document` is imported in `src/models/__init__.py` before `Base.metadata.create_all()` runs. `create_all()` does not migrate existing tables.
 
-## 7. How to Connect the Final Document API
+### `src/repositories/document_repository.py`
 
-The document-management module should implement the following workflow:
+`DocumentRepository(db)` is responsible for:
 
-### Upload and automatic indexing
+- `create_document(document_name, document_description, uploaded_by)` with initial status `Processing`.
+- `get_by_id(document_id)` and `get_all()`.
+- `update_blob_details(document, blob_details)`.
+- `update_status(document, status)`.
+- `delete_document(document)`.
+- `get_by_name(document_name)` if filename duplicate prevention is enabled.
 
-1. Verify Admin JWT and validate PDF/TXT upload.
-2. Read the uploaded file once as `file_bytes`.
-3. Create a SQLite document record with status `Processing`; obtain its generated `id`.
-4. Upload the original file to Azure Blob and save its Blob path.
-5. Call `ingest_document(document.id, filename, file_bytes)` automatically after Blob upload succeeds.
-6. If indexing succeeds, mark the SQLite record `Indexed` and return success.
-7. If upload/indexing fails, mark it `Failed`, report the error, and allow retry/recovery. Do not claim the document is searchable until indexing succeeds.
-
-### Delete
-
-1. Verify Admin JWT and find the document record in SQLite.
-2. Call `delete_document(document.id)` to remove its vectors.
-3. Remove the corresponding Azure Blob file and update/delete the SQLite record.
-4. Handle partial failures and retries; do not report full deletion if a required step failed.
-
-### Search for the future AI chatbot
+**Check the actual file for a previous typo:** `get_all()` must have a valid return annotation and statement, for example:
 
 ```python
-from src.rag.retrieval import search_documents
-
-passages = search_documents("How do I configure VPN?", top_k=5)
+def get_all(self) -> list[Document]:
+    statement = select(Document).order_by(Document.uploaded_at.desc())
+    return list(self.db.scalars(statement).all())
 ```
 
-The chatbot should use the returned passages as evidence for Gemini answer generation, show supporting document references, and offer ticket creation when no approved guidance supports an answer. Azure Blob does not need to be downloaded on every question because ChromaDB already stores searchable text chunks.
+### `src/schemas/document_schema.py`
 
-## 8. Temporary Demo Upload/Delete API
+`DocumentUploadRequest` validates the description (3–500 characters). The PDF/TXT file is supplied separately as FastAPI `UploadFile`, with the request sent as `multipart/form-data`.
 
-`src/routes/rag_documents_upload_demo_testing.py` was added to demonstrate the RAG integration in Swagger. It uses the existing `require_admin` dependency and response format. Its endpoints are:
+`DocumentResponse` returns document metadata. `UploadedByResponse` contains `username` and `role`, while SQLite continues to store only the uploader's user ID. Do not declare `uploaded_by` twice in the schema.
 
-| Method | Path | Purpose |
+### `src/routes/documents.py`
+
+Admin-only routes use the existing `require_admin` dependency and `ApiResponse` wrapper:
+
+| Method | Route | Purpose |
 |---|---|---|
-| `POST` | `/documents/upload` | Accept PDF/TXT bytes and call `ingest_document` |
-| `DELETE` | `/documents/{document_id}` | Call `delete_document` for indexed vectors |
+| POST | `/documents/upload` | Accept file and description; store original, index, update status |
+| GET | `/documents` | List document metadata |
+| GET | `/documents/{document_id}` | Retrieve one document's metadata |
+| DELETE | `/documents/{document_id}` | Delete vectors, Azure Blob, and SQLite record |
 
-**Important:** The demo upload route uses the fixed `DEMO_DOCUMENT_ID = 999`. Each new demo upload replaces the previous indexed content for that ID. It does not create SQLite document records or upload originals to Azure. Do **not** treat it as the final production API. Remove or replace the demo route when the real document-management routes are integrated, to avoid conflicting `/documents` endpoints.
+The route should use `build_document_response(document)` in **upload, list, and detail** responses so `uploaded_by` is returned as `{ "username": "admin1", "role": "admin" }` rather than an integer.
 
-To try it:
+Do not register both the temporary demo route and the final `/documents` route. `main.py` should import and register the final document router only.
 
-1. Start FastAPI from `server/`.
-2. Open Swagger UI at `http://127.0.0.1:8081/docs`.
-3. Log in through `/auth/login` with an Admin account.
-4. Copy `data.access_token`, click **Authorize**, and paste the token (Swagger adds `Bearer` automatically).
-5. Upload a PDF/TXT through `POST /documents/upload`.
-6. Search ChromaDB using `search_documents(...)` in a local Python script.
-7. Delete the demo vectors using `DELETE /documents/999`.
+## Upload Workflow (Current Synchronous Design)
 
-If the upload endpoint fails at startup with `Form data requires "python-multipart"`, install the package and add it to requirements:
+1. Admin sends a PDF/TXT and `document_description` from React using `multipart/form-data` and an Admin JWT.
+2. FastAPI validates the filename, extension, nonempty content, UTF-8 TXT or basic PDF header, and current **10 MB** size limit.
+3. The route creates a SQLite document record with `Processing` status and gets its unique `document_id`.
+4. It resets the upload stream and calls the Azure upload helper; the helper generates a UUID Blob name.
+5. The route saves Blob metadata in SQLite.
+6. It calls `ingest_document(document_id, filename, file_bytes)` automatically using the bytes already read from the request.
+7. RAG extracts text, splits it, generates embeddings, and stores chunks in ChromaDB.
+8. If indexing succeeds, SQLite status becomes `Indexed`. If an exception occurs, the route attempts to mark it `Failed` and reports an error.
 
-```powershell
-python -m pip install python-multipart
+**Note:** SQLite, Azure Blob and ChromaDB are separate systems; `db.rollback()` cannot undo an already committed Blob upload or vector index. The status field helps identify failures, but a retry/reconciliation workflow is still needed.
+
+## Deletion Workflow
+
+1. Validate Admin JWT and look up the SQLite document ID.
+2. Call RAG `delete_document(document_id)` to remove indexed chunks.
+3. Call Azure helper `delete_document(document_blob_name)` to remove the original file.
+4. Delete the SQLite record.
+5. Return success only if required operations succeed.
+
+This is not atomic. If a step fails after an earlier deletion, the system may be partially deleted. Production should use retryable deletion states and idempotent cleanup.
+
+## Duplicate Document Prevention
+
+A duplicate upload was observed: uploading the same filename twice created document IDs `1` and `2`. The recommended simple rule is to reject a second document with the **same filename** using HTTP `409 Conflict` **before** creating a SQLite record or uploading to Azure.
+
+Repository method:
+
+```python
+def get_by_name(self, document_name: str) -> Document | None:
+    statement = select(Document).where(Document.document_name == document_name)
+    return self.db.scalar(statement)
 ```
 
-For local development, avoid watching the virtual environment during reload:
+Route check, after validation and before `create_document()`:
+
+```python
+existing_document = repository.get_by_name(filename)
+if existing_document:
+    raise HTTPException(status_code=409, detail="Document already exists")
+```
+
+**Verify this code was actually added and tested.** A filename check is not a complete concurrent-duplicate guarantee. For a production system, clean existing duplicates and add a database unique constraint, and optionally use a SHA-256 content hash to detect identical files under different names. A same-name file with changed content is currently rejected unless an explicit update/re-index workflow is introduced.
+
+## How to Verify in Swagger
+
+Start from `server/`:
 
 ```powershell
 python -m uvicorn src.main:app --reload --reload-dir src --host 127.0.0.1 --port 8081
 ```
 
-## 9. What We Tested
+1. Call `POST /auth/login` as Admin and copy `data.access_token`.
+2. Click **Authorize** in Swagger and enter only the JWT value.
+3. Call `POST /documents/upload` with `document_description` and a real PDF/TXT file.
+4. Confirm a unique SQLite `document_id`, Blob metadata, and `Indexed` status.
+5. Call `GET /documents` and `GET /documents/{document_id}`; confirm uploader `username` and `role`.
+6. Call `search_documents()` with a question covered by the uploaded document; confirm source metadata.
+7. Upload the same filename again and confirm HTTP 409 **if duplicate prevention was added**.
+8. Call `DELETE /documents/{document_id}`; confirm the SQLite record, Azure Blob and Chroma vectors are removed.
+9. Check failure behavior if Azure upload or embedding generation fails; confirm `Failed` status and a clear error.
 
-The following checks were completed successfully during development:
+These are **verification steps**, not claims that the final integrated routes have passed all tests.
 
-- TXT ingestion, retrieval, and vector deletion.
-- PDF ingestion directly from in-memory bytes using PyMuPDF.
-- PDF retrieval with source filename, page, and chunk metadata.
-- Re-indexing the same document ID with updated content; old chunks were replaced in the observed test.
-- Admin-authenticated real PDF upload through FastAPI/Swagger.
-- Semantic retrieval of all three indexed chunks from `POL-001_comprehensive_motor_policy.pdf` (demo document ID `999`).
-- Deletion returned zero remaining vectors for the test document.
+---
 
-**Not yet fully verified:** persistence across separate process restarts, failure recovery, concurrent updates, and integration with the final SQLite/Azure document-management module. These need additional checks before production deployment.
+# Production Scaling and Future Scope
 
-## 10. Known Limits and Integration Notes
+## Current Limits
 
-- Scanned/image-only PDFs may not contain extractable text. OCR is not part of this initial implementation.
-- `search_documents()` returns evidence, **not** a final AI-generated answer or an answerability decision.
-- Vector distances are not confidence scores; do not treat a low distance as proof of a correct answer.
-- Ingestion and deletion currently use synchronous functions. Large documents or slow embedding calls may increase upload response time.
-- Re-indexing writes new vectors before deleting old ones, but this is not a cross-system transaction. Partial failures can leave extra or missing state; track document status in SQLite.
-- The current demo assumes controlled uploads. Multiple overlapping updates to the same document need coordination before scaling.
-- Keep the embedding model consistent. Rebuild the collection if switching embedding models.
-- Avoid exposing ChromaDB files, private Blob paths, credentials, or uploaded employee screenshots publicly.
-- The real document-management module must validate uploads, enforce Admin authorization, and coordinate SQLite, Azure Blob, and ChromaDB results.
+- PDF/TXT only, up to **10 MB** per upload.
+- Synchronous ingestion inside the FastAPI request.
+- Full file bytes read into memory.
+- Simple Admin-only document management; current project scope assumes one active Admin.
+- Text extraction from readable PDFs; image-only scanned PDFs may need OCR.
+- Persistent local ChromaDB directory, suitable for a single application instance or controlled demo.
+- No distributed job queue, resumable ingestion, or cross-storage transaction.
 
-## 11. Quick Integration Reference
+## Recommended Architecture for Large Documents
 
-```python
-from src.rag.ingestion import ingest_document
-from src.rag.retrieval import search_documents
-from src.rag.deletion import delete_document
+**React → Streaming/Chunked Upload → Azure Blob → SQLite Pending Record → Queue → Background RAG Worker → ChromaDB → SQLite Status Update**
 
-# Index PDF or TXT bytes from local storage, FastAPI, or Azure Blob
-index_result = ingest_document(document_id=101, filename="VPN_Guide.pdf", file_bytes=file_bytes)
+For a much larger PDF, for example **500 MB or 2,000 pages**:
 
-# Search indexed approved documentation
-passages = search_documents(question="How do I connect to VPN?", top_k=5)
+1. **Stream/chunk upload:** Avoid reading the entire file into FastAPI memory; upload it to Azure Blob in chunks.
+2. **Queue the work:** Create an ingestion job in Azure Service Bus or another reliable queue, then return a document ID immediately.
+3. **Background worker:** A separate worker downloads/processes the file page by page, rather than blocking the upload request.
+4. **Batch embeddings:** Send chunks in manageable batches (for example 50–100 chunks, adjusted to model token/rate limits), rather than one huge request.
+5. **Retry and checkpoint:** Retry transient API failures and resume processing without creating duplicate vectors.
+6. **Status and progress:** Track `Pending → Processing → Indexed` or `Failed`, plus pages/chunks completed, in SQLite.
+7. **Index versioning:** Publish a new index version only after successful ingestion, then clean up old vectors.
+8. **Scalable vector storage:** For multi-instance deployments, use a properly deployed shared Chroma service or a managed vector database rather than independent local Chroma folders.
 
-# Remove vectors belonging to a document
-delete_result = delete_document(document_id=101)
-```
+### Additional Production Improvements
 
-**Integration rule:** The RAG module only needs a stable document ID, filename, and bytes. It does not need to know how the original file was uploaded or stored. The document-management module owns SQLite records, Azure Blob operations, Admin access, and indexing status.
+- Database migrations using Alembic instead of relying on `create_all()` for schema changes.
+- Database uniqueness and optional SHA-256 checks for duplicate content.
+- Authenticated document viewing/download, private Blob containers, and short-lived SAS URLs where needed.
+- Stronger file-type validation, malware scanning, upload quotas and rate limiting.
+- Structured logs, monitoring, trace IDs, and operational alerts.
+- Idempotent upload/deletion jobs and reconciliation of SQLite, Blob and Chroma states after partial failures.
+- A deliberate document update/re-index API rather than treating every upload as a new document.
+- OCR for scanned PDFs, plus configurable text extraction and chunking.
+- Retrieval quality evaluation, answerability checks, citations, prompt-injection defenses, and safe ticket fallback in the future chatbot.
+- Tests for concurrent requests, persistence after restart, large files, corrupt PDFs, rate limits, and failure recovery.
+
+## SME Answer: How Will ResolveIQ Handle Large PDFs?
+
+> Currently, ResolveIQ accepts PDF and TXT documents up to 10 MB and processes them synchronously. For larger documents, we would upload the file to Azure Blob in chunks and create a background ingestion job. A worker would extract text page by page, generate embeddings in batches, and index them in ChromaDB. SQLite would track progress and failures, while retries and checkpoints would make the process reliable without blocking the Admin's upload request.
+
+## Ownership and Integration Summary
+
+- **Authentication:** Existing teammate implementation, kept unchanged.
+- **Azure Blob:** Teammate's connection and upload/delete helpers.
+- **RAG:** PyMuPDF + LangChain + Gemini embeddings + ChromaDB ingestion/retrieval/deletion.
+- **Document management:** SQLAlchemy model/repository, Pydantic schemas, Admin-only FastAPI routes coordinating Azure + RAG.
+- **Next major feature:** Employee AI chatbot using retrieved approved documents, citations, optional screenshots, safe fallback, and ticket creation.
+
+**Engineering principle:** Keep code simple and easy to explain, but clearly distinguish demo-ready functionality from production hardening and verified behavior.
