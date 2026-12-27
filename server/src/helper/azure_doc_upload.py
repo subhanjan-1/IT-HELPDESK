@@ -47,3 +47,19 @@ def delete_document(blob_name: str) -> dict:
         "blob_name": blob_name,
         "deleted": True,
     }
+
+
+def download_document(blob_name: str) -> dict:
+    """Download a document by its Azure blob name and return its bytes and metadata."""
+    blob_client = container_client.get_blob_client(blob_name)
+    properties = blob_client.get_blob_properties()
+    content = blob_client.download_blob().readall()
+
+    return {
+        "blob_name": blob_name,
+        "content": content,
+        "content_type": properties.content_settings.content_type
+        or "application/octet-stream",
+        "size_bytes": properties.size,
+        "etag": properties.etag,
+    }

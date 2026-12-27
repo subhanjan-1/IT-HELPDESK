@@ -69,6 +69,7 @@ def ingest_document(document_id: int, filename: str, file_bytes: bytes):
 
     for index, chunk in enumerate(chunks):
 
+        chunk.metadata["title"] = filename
         chunk.metadata["chunk_index"] = index
         chunk.metadata["version"] = version
 
