@@ -4,10 +4,13 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, AliasPath
 
 
-class TicketCreate(BaseModel):
+class TicketCreateRequest(BaseModel):
     title: str = Field(min_length=3, max_length=255)
     description: str = Field(min_length=5, max_length=1000)
     category: Literal["Hardware", "Software", "Network", "Other"]
+
+
+class TicketCreate(TicketCreateRequest):
     priority: Literal["Low", "Medium", "High"] = "Medium"
 
 

@@ -12,10 +12,12 @@ from src.routes.user import get_current_user, require_admin
 from src.schemas.response_schema import ApiResponse
 from src.schemas.ticket_schema import (
     TicketCreate,
+    TicketCreateRequest,
     TicketUpdate,
     TicketResponse,
     TicketStatsResponse,
 )
+from src.tools.tickets_tools import ticket_priority_decision
 
 
 router = APIRouter(
@@ -33,15 +35,22 @@ router = APIRouter(
     tags=["User Tickets"],
 )
 def create_ticket(
-    data: TicketCreate,
+    data: TicketCreateRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
 
     repository = TicketRepository(db)
+    ticket_data = TicketCreate(
+        **ticket_priority_decision(
+            title=data.title,
+            description=data.description,
+            category=data.category,
+        )
+    )
 
     ticket = repository.create_ticket(
-        data=data,
+        data=ticket_data,
         user_id=current_user.id,
     )
 
