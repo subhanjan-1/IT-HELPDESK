@@ -22,6 +22,11 @@ class TicketUpdate(BaseModel):
         "Closed"
     ]
 
+    resolution_notes: str | None = Field(
+        default=None,
+        max_length=1000,
+    )
+    
 
 class TicketResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)

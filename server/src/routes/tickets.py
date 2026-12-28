@@ -183,20 +183,16 @@ def get_ticket_stats(
 
 # ADMIN: UPDATE TICKET STATUS ONLY
 
+
 @router.patch(
     "/{ticket_id}",
     response_model=ApiResponse[TicketResponse],
-    summary="ADMIN - Update Ticket Status",
+    summary="ADMIN - Update Ticket Status and Resolution",
     tags=["Admin Tickets"],
 )
 def update_ticket(
     ticket_id: int,
-    ticket_status: Literal[
-        "Open",
-        "In Progress",
-        "Resolved",
-        "Closed"
-    ],
+    data: TicketUpdate,
     admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
@@ -211,8 +207,6 @@ def update_ticket(
             detail="Ticket not found",
         )
 
-    data = TicketUpdate(status=ticket_status)
-
     updated_ticket = repository.update_ticket(
         ticket=ticket,
         data=data,
@@ -220,6 +214,6 @@ def update_ticket(
 
     return ApiResponse(
         success=True,
-        message="Ticket status updated successfully",
+        message="Ticket updated successfully",
         data=TicketResponse.model_validate(updated_ticket),
     )
