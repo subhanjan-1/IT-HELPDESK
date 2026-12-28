@@ -1,78 +1,202 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Footer } from '../components/Footer'
 import { Navbar } from '../components/Navbar'
 import { SummaryStatCard } from '../components/SummaryStatCard'
 import { TicketListSection } from '../components/TicketListSection'
 import { useAuth } from '../context/AuthContext'
 
-const SAMPLE_TICKETS = [
-  {
-    id: 'TKT-1001',
-    subject: 'Unable to connect to corporate VPN from home',
-    category: 'VPN & Network',
-    createdBy: 'rahul_k',
-    status: 'Open',
-    createdAt: '2026-12-28 09:10',
-  },
-  {
-    id: 'TKT-1002',
-    subject: 'Password reset link expired immediately',
-    category: 'Password & Access',
-    createdBy: 'ananya_s',
-    status: 'In Progress',
-    createdAt: '2026-12-27 16:40',
-  },
-  {
-    id: 'TKT-1003',
-    subject: 'Outlook mobile MFA prompt keeps looping',
-    category: 'Email',
-    createdBy: 'rohan_m',
-    status: 'Resolved',
-    createdAt: '2026-12-26 11:25',
-  },
-  {
-    id: 'TKT-1004',
-    subject: 'Requesting VS Code and Docker Desktop access',
-    category: 'Software',
-    createdBy: 'priya_d',
-    status: 'Open',
-    createdAt: '2026-12-26 09:50',
-  },
-]
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8081').replace(
+  /\/+$/,
+  ''
+)
 
 export function AdminDashboard() {
-  const { user } = useAuth()
+  const { user, token } = useAuth()
+  const [tickets, setTickets] = useState([])
+  const [stats, setStats] = useState({
+    total: 0,
+    open: 0,
+    in_progress: 0,
+    resolved: 0,
+    closed: 0,
+  })
+  const [loading, setLoading] = useState(true)
+  const [updatingId, setUpdatingId] = useState(null)
+  const [error, setError] = useState('')
+  const [toast, setToast] = useState(null)
+  const toastTimerRef = useRef(null)
 
-  const openCount = SAMPLE_TICKETS.filter((t) => t.status === 'Open').length
-  const inProgressCount = SAMPLE_TICKETS.filter((t) => t.status === 'In Progress').length
-  const resolvedCount = SAMPLE_TICKETS.filter((t) => t.status === 'Resolved').length
+  const showToast = useCallback((message, type = 'success') => {
+    setToast({ message, type })
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+    toastTimerRef.current = setTimeout(() => setToast(null), 3000)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+    }
+  }, [])
+
+  const fetchDashboard = useCallback(async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const headers = { Authorization: `Bearer ${token}` }
+      const [ticketsRes, statsRes] = await Promise.all([
+        fetch(`${API_BASE_URL}/tickets`, { headers }),
+        fetch(`${API_BASE_URL}/tickets/stats`, { headers }),
+      ])
+
+      const [ticketsBody, statsBody] = await Promise.all([
+        ticketsRes.json().catch(() => ({})),
+        statsRes.json().catch(() => ({})),
+      ])
+
+      if (!ticketsRes.ok) {
+        throw new Error(ticketsBody?.message || ticketsBody?.detail || 'Failed to load tickets.')
+      }
+      if (!statsRes.ok) {
+        throw new Error(statsBody?.message || statsBody?.detail || 'Failed to load stats.')
+      }
+
+      setTickets(Array.isArray(ticketsBody?.data) ? ticketsBody.data : [])
+      if (statsBody?.data) setStats(statsBody.data)
+    } catch (err) {
+      setError(err.message || 'Failed to load admin dashboard.')
+    } finally {
+      setLoading(false)
+    }
+  }, [token])
+
+  useEffect(() => {
+    if (token) fetchDashboard()
+  }, [token, fetchDashboard])
+
+  const handleUpdateStatus = async (ticketId, nextStatus) => {
+    setUpdatingId(ticketId)
+    setError('')
+    try {
+      const url = `${API_BASE_URL}/tickets/${ticketId}?ticket_status=${encodeURIComponent(
+        nextStatus
+      )}`
+      const res = await fetch(url, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        throw new Error(body?.message || body?.detail || 'Failed to update ticket status.')
+      }
+
+      const updated = body?.data
+      if (updated) {
+        setTickets((prev) =>
+          prev.map((ticket) => (ticket.ticket_id === ticketId ? updated : ticket))
+        )
+      }
+      showToast(`Ticket #${ticketId} updated to ${nextStatus}.`, 'success')
+
+      const statsRes = await fetch(`${API_BASE_URL}/tickets/stats`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const statsBody = await statsRes.json().catch(() => ({}))
+      if (statsRes.ok && statsBody?.data) setStats(statsBody.data)
+    } catch (err) {
+      setError(err.message || 'Failed to update ticket status.')
+      showToast(err.message || 'Failed to update ticket status.', 'error')
+    } finally {
+      setUpdatingId(null)
+    }
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-gradient-to-br from-[#07101F] via-[#0B1628] to-[#1B3A63] text-[#0B1628]">
       <Navbar variant="dark" />
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-5 py-8">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-white">Admin Dashboard</h1>
             <p className="mt-1 text-sm text-[#CBD5E1]">
               Welcome back, <span className="font-semibold text-white">{user?.username}</span>.
-              Review and track tickets generated by users.
+              Review and update tickets generated by users.
             </p>
           </div>
-          <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-[#CBD5E1]">
-            UI Preview Mode
-          </span>
+          <button
+            type="button"
+            onClick={fetchDashboard}
+            disabled={loading}
+            className="rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/20 disabled:opacity-60"
+          >
+            {loading ? 'Refreshing...' : 'Refresh'}
+          </button>
         </div>
 
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <SummaryStatCard label="Total Tickets" value={SAMPLE_TICKETS.length} hint="All submitted" />
-          <SummaryStatCard label="Open Tickets" value={openCount} hint="Awaiting action" />
-          <SummaryStatCard label="In Progress" value={inProgressCount} hint="Being resolved" />
-          <SummaryStatCard label="Resolved" value={resolvedCount} hint="Completed" />
+        {error && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700"
+          >
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={() => setError('')}
+              className="text-red-700 hover:underline"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <SummaryStatCard label="Total Tickets" value={stats.total} hint="All submitted" />
+          <SummaryStatCard label="Open" value={stats.open} hint="Awaiting action" />
+          <SummaryStatCard label="In Progress" value={stats.in_progress} hint="Being resolved" />
+          <SummaryStatCard label="Resolved" value={stats.resolved} hint="Completed" />
+          <SummaryStatCard label="Closed" value={stats.closed} hint="Archived" />
         </section>
 
-        <TicketListSection tickets={SAMPLE_TICKETS} title="Tickets Generated by Users" />
+        {loading ? (
+          <section className="rounded-2xl border border-[#E2E7EE] bg-white p-10 text-center text-sm text-[#475D7A] shadow-sm">
+            Loading tickets from server...
+          </section>
+        ) : (
+          <TicketListSection
+            tickets={tickets}
+            title="Tickets Generated by Users"
+            isAdmin
+            updatingId={updatingId}
+            onUpdateStatus={handleUpdateStatus}
+          />
+        )}
       </main>
+
+      {toast && (
+        <div
+          role="status"
+          className={`fixed right-5 bottom-5 z-50 flex items-center gap-3 rounded-xl border px-4 py-3 text-xs font-semibold shadow-xl ${
+            toast.type === 'error'
+              ? 'border-red-300 bg-red-50 text-red-800'
+              : 'border-emerald-300 bg-emerald-50 text-emerald-800'
+          }`}
+        >
+          <span
+            className={`h-2 w-2 rounded-full ${
+              toast.type === 'error' ? 'bg-red-600' : 'bg-emerald-600'
+            }`}
+          />
+          <span>{toast.message}</span>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            aria-label="Dismiss notification"
+            className="ml-1 opacity-70 transition hover:opacity-100"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       <Footer variant="dark" />
     </div>

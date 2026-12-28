@@ -1,33 +1,53 @@
 import { useState } from 'react'
 
-const CATEGORIES = ['VPN & Network', 'Password & Access', 'Email', 'Software', 'Hardware', 'Other']
+const CATEGORIES = ['Hardware', 'Software', 'Network', 'Other']
+const PRIORITIES = ['Low', 'Medium', 'High']
 
-export function CreateTicketModal({ isOpen, onClose, onCreated }) {
-  const [subject, setSubject] = useState('')
+export function CreateTicketModal({ isOpen, onClose, onSubmit, submitting = false }) {
+  const [title, setTitle] = useState('')
   const [category, setCategory] = useState(CATEGORIES[0])
+  const [priority, setPriority] = useState('Medium')
   const [description, setDescription] = useState('')
+  const [error, setError] = useState('')
 
   if (!isOpen) return null
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!subject.trim() || !description.trim()) return
+    setError('')
 
-    onCreated({
-      subject: subject.trim(),
-      category,
-      description: description.trim(),
-    })
+    const trimmedTitle = title.trim()
+    const trimmedDescription = description.trim()
+    if (trimmedTitle.length < 3) {
+      setError('Title must be at least 3 characters.')
+      return
+    }
+    if (trimmedDescription.length < 5) {
+      setError('Description must be at least 5 characters.')
+      return
+    }
 
-    setSubject('')
-    setCategory(CATEGORIES[0])
-    setDescription('')
-    onClose()
+    try {
+      await onSubmit({
+        title: trimmedTitle,
+        category,
+        priority,
+        description: trimmedDescription,
+      })
+      setTitle('')
+      setCategory(CATEGORIES[0])
+      setPriority('Medium')
+      setDescription('')
+      setError('')
+      onClose()
+    } catch (err) {
+      setError(err.message || 'Failed to create ticket.')
+    }
   }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1628]/50 px-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#07101F]/70 px-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="create-ticket-title"
@@ -53,37 +73,68 @@ export function CreateTicketModal({ isOpen, onClose, onCreated }) {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+              {error}
+            </div>
+          )}
+
           <div>
-            <label htmlFor="ticket-subject" className="mb-1 block text-xs font-semibold text-[#0B1628]">
-              Subject
+            <label htmlFor="ticket-title" className="mb-1 block text-xs font-semibold text-[#0B1628]">
+              Title
             </label>
             <input
-              id="ticket-subject"
+              id="ticket-title"
               type="text"
               required
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
+              minLength={3}
+              maxLength={255}
+              disabled={submitting}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
               placeholder="Brief summary of the issue"
-              className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-2 text-sm text-[#0B1628] outline-none transition focus:border-[#1B3A63]"
+              className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-2 text-sm text-[#0B1628] outline-none transition focus:border-[#1B3A63] disabled:opacity-60"
             />
           </div>
 
-          <div>
-            <label htmlFor="ticket-category" className="mb-1 block text-xs font-semibold text-[#0B1628]">
-              Category
-            </label>
-            <select
-              id="ticket-category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-2 text-sm text-[#0B1628] outline-none transition focus:border-[#1B3A63]"
-            >
-              {CATEGORIES.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="ticket-category" className="mb-1 block text-xs font-semibold text-[#0B1628]">
+                Category
+              </label>
+              <select
+                id="ticket-category"
+                disabled={submitting}
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-2 text-sm text-[#0B1628] outline-none transition focus:border-[#1B3A63] disabled:opacity-60"
+              >
+                {CATEGORIES.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="ticket-priority" className="mb-1 block text-xs font-semibold text-[#0B1628]">
+                Priority
+              </label>
+              <select
+                id="ticket-priority"
+                disabled={submitting}
+                value={priority}
+                onChange={(e) => setPriority(e.target.value)}
+                className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-2 text-sm text-[#0B1628] outline-none transition focus:border-[#1B3A63] disabled:opacity-60"
+              >
+                {PRIORITIES.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <div>
@@ -93,11 +144,14 @@ export function CreateTicketModal({ isOpen, onClose, onCreated }) {
             <textarea
               id="ticket-description"
               required
+              minLength={5}
+              maxLength={1000}
               rows={4}
+              disabled={submitting}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Share details, error messages, or steps already tried"
-              className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-2 text-sm text-[#0B1628] outline-none transition focus:border-[#1B3A63]"
+              className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-2 text-sm text-[#0B1628] outline-none transition focus:border-[#1B3A63] disabled:opacity-60"
             />
           </div>
 
@@ -105,15 +159,17 @@ export function CreateTicketModal({ isOpen, onClose, onCreated }) {
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-[#E2E7EE] bg-white px-4 py-2 text-xs font-medium text-[#475D7A] transition hover:bg-[#F5F7FA] hover:text-[#0B1628]"
+              disabled={submitting}
+              className="rounded-lg border border-[#E2E7EE] bg-white px-4 py-2 text-xs font-medium text-[#475D7A] transition hover:bg-[#F5F7FA] hover:text-[#0B1628] disabled:opacity-60"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#1B3A63] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#142D4F]"
+              disabled={submitting}
+              className="rounded-lg bg-[#1B3A63] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#142D4F] disabled:opacity-60"
             >
-              Submit Ticket
+              {submitting ? 'Submitting...' : 'Submit Ticket'}
             </button>
           </div>
         </form>

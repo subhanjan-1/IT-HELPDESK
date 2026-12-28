@@ -63,21 +63,30 @@ export function Navbar({ variant = 'light' }) {
             </>
           ) : (
             <>
-              <Link
-                to={isAdmin ? '/admin' : '/dashboard'}
-                className={navLinkClass(
-                  pathname === '/admin' || pathname === '/dashboard' || pathname === '/home'
-                )}
-              >
-                Dashboard
-              </Link>
-              {isAdmin && (
-                <Link
-                  to="/admin/documents"
-                  className={navLinkClass(pathname === '/admin/documents')}
-                >
-                  Documents
-                </Link>
+              {isAdmin ? (
+                <>
+                  <Link
+                    to="/admin"
+                    className={navLinkClass(pathname === '/admin')}
+                  >
+                    Dashboard
+                  </Link>
+                  <Link
+                    to="/admin/documents"
+                    className={navLinkClass(pathname === '/admin/documents')}
+                  >
+                    Documents
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link to="/home" className={navLinkClass(pathname === '/home')}>
+                    Chat
+                  </Link>
+                  <Link to="/dashboard" className={navLinkClass(pathname === '/dashboard')}>
+                    My Tickets
+                  </Link>
+                </>
               )}
               <span
                 className={`hidden px-2 text-xs sm:inline ${

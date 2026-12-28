@@ -36,7 +36,7 @@ export function ChatHeader({ onCreateTicket }) {
             to={isAdmin ? '/admin' : '/dashboard'}
             className="rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/15"
           >
-            Dashboard
+            {isAdmin ? 'Dashboard' : 'My Tickets'}
           </Link>
 
           <button

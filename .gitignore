@@ -54,3 +54,7 @@ server/database/*.sqlite-shm
 server/database/*.sqlite-wal
 server/database/
 
+
+# Local notes
+it_helpdesk_build_plan.md
+my_data
