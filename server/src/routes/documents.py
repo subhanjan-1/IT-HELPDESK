@@ -177,6 +177,69 @@ def upload_document(
     )
 
 
+# Upload a document to Azure and save its details without RAG ingestion
+@router.post(
+    "/upload/blob",
+    response_model=ApiResponse[DocumentResponse],
+    summary="ADMIN - Upload document without indexing",
+)
+def upload_document_without_indexing(
+    data: Annotated[DocumentUploadRequest, Form()],
+    file: Annotated[UploadFile, File()],
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    filename = Path(file.filename or "").name
+
+    if not filename:
+        raise HTTPException(
+            status_code=400,
+            detail="Document filename is required",
+        )
+
+    repository = DocumentRepository(db)
+    if repository.get_by_name(filename):
+        raise HTTPException(
+            status_code=409,
+            detail="Document already exists",
+        )
+
+    document = repository.create_document(
+        document_name=filename,
+        document_description=data.document_description,
+        uploaded_by=admin.id,
+    )
+
+    try:
+        file.file.seek(0)
+        blob_result = upload_to_azure(file)
+
+        repository.update_blob_details(
+            document=document,
+            blob_details=blob_result,
+        )
+        repository.update_status(document, "Stored")
+
+    except Exception:
+        db.rollback()
+        logger.exception(
+            "Document upload to Azure failed: %s",
+            document.document_id,
+        )
+        repository.update_status(document, "Failed")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Document upload failed",
+        )
+
+    return ApiResponse(
+        success=True,
+        message="Document uploaded to Azure and stored successfully",
+        data=build_document_response(document),
+    )
+
+
 # Get all documents
 @router.get(
     "",

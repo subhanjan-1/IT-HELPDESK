@@ -26,7 +26,7 @@ class DocumentResponse(BaseModel):
     document_size: int | None
     document_container_name: str | None
 
-    document_status: Literal["Processing", "Indexed", "Failed"]
+    document_status: Literal["Processing", "Indexed", "Stored", "Failed"]
 
     uploaded_by: UploadedByResponse
     uploaded_at: datetime
