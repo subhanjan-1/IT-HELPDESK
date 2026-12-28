@@ -71,6 +71,14 @@ export function Navbar({ variant = 'light' }) {
               >
                 Dashboard
               </Link>
+              {isAdmin && (
+                <Link
+                  to="/admin/documents"
+                  className={navLinkClass(pathname === '/admin/documents')}
+                >
+                  Documents
+                </Link>
+              )}
               <span
                 className={`hidden px-2 text-xs sm:inline ${
                   isDark ? 'text-[#94A3B8]' : 'text-[#475D7A]'

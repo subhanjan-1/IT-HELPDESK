@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 export function ChatHeader({ onCreateTicket }) {
-  const { user, logout } = useAuth()
+  const { user, isAdmin, logout } = useAuth()
   const navigate = useNavigate()
 
   const handleLogout = () => {
@@ -31,6 +31,13 @@ export function ChatHeader({ onCreateTicket }) {
               {user.username}
             </span>
           )}
+
+          <Link
+            to={isAdmin ? '/admin' : '/dashboard'}
+            className="rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/15"
+          >
+            Dashboard
+          </Link>
 
           <button
             type="button"
