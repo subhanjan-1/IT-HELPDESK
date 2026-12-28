@@ -540,3 +540,626 @@ For a much larger PDF, for example **500 MB or 2,000 pages**:
 - **Next major feature:** Employee AI chatbot using retrieved approved documents, citations, optional screenshots, safe fallback, and ticket creation.
 
 **Engineering principle:** Keep code simple and easy to explain, but clearly distinguish demo-ready functionality from production hardening and verified behavior.
+
+
+---
+
+# ResolveIQ Backend Development Update
+## AI Agent, RAG Integration, Screenshot Understanding & Ticket Management
+**Date:** 28 December 2026
+
+## 1. Overview
+
+This development phase focused on integrating the existing RAG system with a Gemini-powered LangChain AI agent and the FastAPI backend.
+
+ResolveIQ now supports:
+
+- AI-powered IT helpdesk conversations.
+- Retrieval-Augmented Generation (RAG) using approved IT documents.
+- AI-controlled knowledge-base searches.
+- Persistent multi-turn chat conversations.
+- Screenshot understanding using Gemini's multimodal capabilities.
+- Conversational support-ticket creation with employee confirmation.
+- Automatic ticket-priority classification.
+- RAG source extraction and persistence.
+- Admin ticket resolution notes.
+
+The implementation reuses existing authentication, SQLAlchemy repositories, Azure Blob Storage helpers, ticket management, and ChromaDB functionality.
+
+---
+
+## 2. Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Backend programming |
+| FastAPI | REST API development |
+| LangChain | AI agent orchestration and tool integration |
+| Google Gemini | AI responses, screenshot understanding, and structured ticket extraction |
+| LangChain `create_agent()` | Tool-calling agent |
+| LangChain `@tool` | Exposing RAG retrieval to Gemini |
+| Pydantic | API validation and structured AI output |
+| ChromaDB | Persistent vector storage |
+| Gemini Embeddings | Semantic document retrieval |
+| SQLAlchemy | Database models and repositories |
+| SQLite | Users, chat history, tickets, and document metadata |
+| Azure Blob Storage | Knowledge-base documents and chat screenshots |
+| PyMuPDF | PDF text extraction |
+| JWT | Authentication and access control |
+
+---
+
+## 3. Gemini-Powered Helpdesk Agent
+
+**File:** `server/src/agent/helpdesk_agent.py`
+
+The helpdesk agent uses `ChatGoogleGenerativeAI` and LangChain's `create_agent()`.
+
+```python
+llm = ChatGoogleGenerativeAI(
+    model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+    temperature=0,
+)
+
+helpdesk_agent = create_agent(
+    model=llm,
+    tools=[search_knowledge_base],
+    system_prompt=SYSTEM_PROMPT,
+)
+```
+
+### Responsibilities
+
+The agent:
+
+1. Understands employee IT-related questions.
+2. Decides when knowledge-base retrieval is required.
+3. Selects RAG search arguments.
+4. Generates answers using retrieved documents.
+5. Understands previous conversation context.
+6. Processes optional screenshots.
+7. Offers ticket creation when appropriate.
+8. Requests confirmation before creating tickets.
+
+The RAG tool is available directly to the agent.
+
+Ticket creation is executed separately by the authenticated backend after conversational approval.
+
+This avoids unrestricted ticket creation by the language model.
+
+---
+
+## 4. RAG Tool Integration
+
+**File:** `server/src/tools/rag_tools.py`
+
+The existing RAG retrieval function was exposed as a LangChain tool.
+
+```python
+from langchain_core.tools import tool
+
+from src.rag.retrieval import search_documents
+
+
+@tool("search_knowledge_base")
+def search_knowledge_base(
+    question: str,
+    top_k: int = 5,
+    title: str | None = None,
+) -> list[dict]:
+    """Search approved IT documents for relevant information."""
+
+    return search_documents(
+        question=question,
+        top_k=top_k,
+        title=title,
+    )
+```
+
+### Retrieval Workflow
+
+1. Employee submits a question.
+2. Gemini determines whether RAG retrieval is required.
+3. Gemini generates an appropriate search query.
+4. Gemini selects `top_k` and optional document-title filtering.
+5. The RAG tool calls `search_documents()`.
+6. ChromaDB retrieves semantically relevant document chunks.
+7. Retrieved content and metadata are returned to Gemini.
+8. Gemini generates an answer using the retrieved information.
+
+### Supported Arguments
+
+| Argument | Description |
+|---|---|
+| `question` | Semantic retrieval query |
+| `top_k` | Number of chunks to retrieve |
+| `title` | Optional exact document filename filter |
+
+The existing ingestion, retrieval, and deletion implementations remain unchanged.
+
+---
+
+## 5. AI Chat API Integration
+
+**Updated file:** `server/src/routes/chat.py`
+
+The existing endpoint was extended:
+
+`POST /chat/sessions/{session_id}/messages`
+
+No separate AI chat endpoint was introduced.
+
+### Request
+
+The endpoint accepts multipart form data:
+
+| Parameter | Type | Description |
+|---|---|---|
+| `session_id` | Integer | Chat session identifier |
+| `chat_content` | String | Employee's question |
+| `file` | Optional UploadFile | PNG/JPEG screenshot |
+
+### Processing Workflow
+
+```text
+Employee Message
+       |
+       v
+JWT Authentication
+       |
+       v
+Session Ownership Verification
+       |
+       v
+Load Previous Conversation History
+       |
+       v
+Validate and Upload Optional Screenshot
+       |
+       v
+Save Employee Message
+       |
+       v
+Check Pending Ticket Confirmation
+       |
+       +------------------------------+
+       |                              |
+       v                              v
+Normal AI Conversation        Approved Ticket Creation
+       |                              |
+       v                              v
+Gemini Agent                  Existing Ticket Tool
+       |                              |
+       v                              v
+RAG Retrieval                 Priority Classification
+       |                              |
+       v                              v
+AI Answer                     SQLite Ticket
+       |                              |
+       +---------------+--------------+
+                       |
+                       v
+              Save AI Response
+                       |
+                       v
+              Return Chat Response
+```
+
+The response includes:
+
+- Saved employee message.
+- Saved AI response.
+- RAG source references, when available.
+
+---
+
+## 6. Persistent Multi-Turn Conversation History
+
+The existing `ChatSession`, `Chat`, and `ChatRepository` components were reused.
+
+Previously, the agent received only the latest employee question.
+
+The updated implementation loads previous messages from the session and sends them to Gemini in chronological order.
+
+### Role Conversion
+
+| Database Role | LangChain Role |
+|---|---|
+| `user` | `user` |
+| `ai` | `assistant` |
+
+### Example
+
+```text
+Employee: How do I configure VPN?
+
+AI: Provides approved VPN configuration instructions.
+
+Employee: What should I do if that doesn't work?
+
+AI: Understands that the follow-up refers to VPN configuration.
+```
+
+Both employee and AI messages are saved in SQLite.
+
+Session ownership is verified using the authenticated employee ID.
+
+---
+
+## 7. Screenshot Understanding
+
+**Updated files:**
+
+- `server/src/routes/chat.py`
+- `server/src/agent/helpdesk_agent.py`
+
+The existing Azure screenshot-upload functionality was extended to support Gemini multimodal input.
+
+### Workflow
+
+1. Employee submits a question and optional screenshot.
+2. FastAPI validates the uploaded screenshot.
+3. Screenshot bytes are read.
+4. The file pointer is reset before Azure upload.
+5. The screenshot is uploaded to Azure Blob Storage.
+6. The hosted URL is stored in the chat message's `doc_link`.
+7. Screenshot bytes are encoded using Base64.
+8. Gemini receives the question and screenshot together.
+9. Gemini examines visible error messages and technical details.
+10. The agent uses the information for RAG retrieval when appropriate.
+11. The AI response is saved in SQLite.
+
+### Validation
+
+- Supported formats: PNG and JPEG.
+- Maximum size: 5 MB.
+- Empty screenshots are rejected.
+- Unsupported MIME types are rejected.
+- Basic PNG/JPEG file-signature validation is performed.
+
+### Example
+
+```text
+Employee:
+Why am I getting this VPN connection error?
+
+Attachment:
+VPN error screenshot
+
+AI:
+Examines the screenshot, identifies visible error information,
+searches approved documentation, and provides guidance.
+```
+
+Currently, screenshots are sent to Gemini during the request in which they are uploaded.
+
+Previous screenshots are not automatically reattached to subsequent requests.
+
+---
+
+## 8. Conversational Ticket Creation
+
+**Existing tool:** `server/src/tools/tickets_tools.py`
+
+The chatbot supports ticket creation through natural-language confirmation.
+
+### Example
+
+```text
+Employee:
+Create a ticket because my laptop keyboard is not working.
+
+AI:
+Would you like me to create a support ticket?
+
+Employee:
+Sure.
+
+Backend:
+Validates the approval and invokes the ticket creation tool.
+
+AI:
+Your support ticket has been created successfully.
+Ticket ID: 105
+Category: Hardware
+Priority: Medium
+Status: Open
+```
+
+The ticket details above are illustrative.
+
+### Approval Handling
+
+The implementation supports natural confirmation messages such as:
+
+- Yes
+- Sure
+- Okay
+- Go ahead
+- Please do
+- Create it
+
+Approval is evaluated against the immediately preceding AI ticket proposal.
+
+Unrelated affirmative messages do not automatically authorize ticket creation.
+
+### Ticket Detail Extraction
+
+**Function:** `prepare_ticket_details()`
+
+Gemini structured output is used to extract:
+
+- Approval decision.
+- Ticket title.
+- Ticket description.
+- Ticket category.
+
+Supported categories:
+
+- Hardware
+- Software
+- Network
+- Other
+
+### Security
+
+The ticket tool receives the authenticated employee ID from FastAPI:
+
+```python
+user_id=current_user.id
+```
+
+The model cannot choose another employee's user ID.
+
+No separate ticket-confirmation endpoint is required.
+
+---
+
+## 9. Automatic Ticket Priority Classification
+
+The existing ticket-priority classification functionality was reused.
+
+### Workflow
+
+1. Employee confirms ticket creation.
+2. Gemini extracts the ticket details.
+3. The ticket tool validates the details.
+4. The priority policy PDF is downloaded from Azure Blob Storage.
+5. PyMuPDF extracts the policy text.
+6. Gemini classifies priority using the supplied policy.
+7. The ticket is persisted using `TicketRepository`.
+
+### Supported Priorities
+
+- Low
+- Medium
+- High
+
+Priority classification uses the approved policy rather than hardcoded category-based rules.
+
+---
+
+## 10. RAG Source Extraction and Persistence
+
+**New helper:** `server/src/helper/rag_sources_ext.py`
+
+**Updated files:**
+
+- `server/src/models/chat_model.py`
+- `server/src/schemas/chat_schema.py`
+- `server/src/repositories/chat_repository.py`
+- `server/src/routes/chat.py`
+
+### Source Extraction
+
+The backend examines LangChain `ToolMessage` results produced by RAG retrieval.
+
+It extracts:
+
+- Document ID.
+- Filename.
+- Page number.
+
+Duplicate references are removed.
+
+### Example
+
+```json
+[
+  {
+    "document_id": 12,
+    "filename": "VPN_Guide.pdf",
+    "page": 3
+  }
+]
+```
+
+### Database Persistence
+
+The existing `Chat` model was extended with a JSON column:
+
+```python
+sources = Column(
+    JSON,
+    default=list,
+    nullable=False,
+)
+```
+
+The repository accepts optional source metadata and stores it with AI messages.
+
+### Benefits
+
+- Source references are associated with individual AI messages.
+- Sources can be retrieved when reopening chat sessions.
+- Multiple document references are stored without an additional table.
+- User messages and ticket confirmations can have empty source lists.
+
+### Limitation
+
+Retrieved source references identify documents returned by RAG.
+
+They do not independently guarantee that every statement in the generated answer is supported by those documents.
+
+---
+
+## 11. Admin Ticket Resolution Notes
+
+**Updated files:**
+
+- `server/src/schemas/ticket_schema.py`
+- `server/src/routes/tickets.py`
+
+The existing Admin ticket-update endpoint now accepts optional resolution notes.
+
+### Example Request
+
+```json
+{
+  "status": "Resolved",
+  "resolution_notes": "VPN configuration was corrected. Please restart the VPN client."
+}
+```
+
+### Functionality
+
+Administrators can:
+
+- Update ticket status.
+- Add optional resolution notes.
+- Save resolution information in the existing ticket record.
+
+Employees can retrieve resolution notes through the existing ticket-detail API.
+
+No new database table or endpoint was introduced.
+
+---
+
+## 12. Files Added and Modified
+
+### New Files
+
+| File | Purpose |
+|---|---|
+| `src/agent/helpdesk_agent.py` | Gemini agent and ticket approval processing |
+| `src/agent/__init__ package initialization |
+| `src/tools/rag_tools.py` | LangChain RAG retrieval tool |
+| `src/helper/rag_sources_ext.py` | Source extraction helper |
+
+### Modified Files
+
+| File | Changes |
+|---|---|
+| `src/routes/chat.py` | AI chat, history, screenshots, ticket approval, citations |
+| `src/models/chat_model.py` | JSON sources column |
+| `src/schemas/chat_schema.py` | Chat response and source schemas |
+| `src/repositories/chat_repository.py` | Citation persistence |
+| `src/routes/tickets.py` | Admin resolution notes |
+| `src/schemas/ticket_schema.py` | Resolution-note validation |
+| `src/models/__init__.py` | Model import updates |
+| `server/requirements.txt` | Required AI agent dependencies |
+
+---
+
+## 13. API Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/chat/sessions` | Create chat session |
+| GET | `/chat/sessions` | List employee sessions |
+| GET | `/chat/sessions/{session_id}` | Retrieve session history |
+| POST | `/chat/sessions/{session_id}/messages` | Send question and receive AI response |
+| DELETE | `/chat/sessions/{session_id}` | Delete chat session |
+| PATCH | `/tickets/{ticket_id}` | Update ticket status and resolution notes |
+
+The chat endpoints use existing JWT authentication and session ownership checks.
+
+---
+
+## 14. Manual Testing
+
+The following workflows were tested using FastAPI Swagger UI.
+
+### AI Chat
+
+- Text-based RAG question answering.
+- Multi-turn conversation history.
+- AI response persistence.
+- Chat session ownership.
+
+### Screenshots
+
+- PNG screenshot processing.
+- JPEG screenshot processing.
+- Azure screenshot upload.
+- Gemini screenshot understanding.
+- Unsupported file rejection.
+- Screenshot size validation.
+
+### Tickets
+
+- Direct ticket requests.
+- Conversational approval.
+- Ticket creation.
+- Priority classification.
+- Ticket confirmation persistence.
+- Admin resolution notes.
+
+### Citations
+
+- Retrieval of source metadata.
+- Source extraction from RAG tool results.
+- Source persistence in SQLite.
+- Source references in chat responses.
+
+---
+
+## 15. Remaining Improvements
+
+### High Priority
+
+**1. Reliable RAG Fallback**
+
+Add stronger evidence validation to prevent unsupported company-specific answers when approved documentation is unavailable or insufficient.
+
+**2. Duplicate Ticket Prevention**
+
+Introduce persistent idempotency handling to prevent duplicate tickets caused by retries or simultaneous confirmation requests.
+
+### Medium Priority
+
+**3. Screenshot Context Persistence**
+
+Store a concise AI-generated screenshot summary in the existing `Chat` model.
+
+This will allow future conversations and ticket creation to reuse relevant screenshot information without processing the original image again.
+
+This feature is deferred and is not part of the current implementation.
+
+**4. Azure Screenshot Cleanup**
+
+Safely remove unused screenshots from Azure Blob Storage when their associated chat sessions are deleted.
+
+**5. Document Viewing and Downloading**
+
+Verify and, if necessary, extend authenticated document-access functionality.
+
+### Integration
+
+- React frontend integration.
+- End-to-end application testing.
+- Additional reliability improvements.
+
+---
+
+## 16. Conclusion
+
+This development phase integrated the existing RAG functionality with a Gemini-powered LangChain helpdesk agent.
+
+ResolveIQ now supports conversational knowledge-base assistance, screenshot understanding, persistent chat history, RAG source references, and ticket creation through natural-language confirmation.
+
+The implementation reuses existing backend components and avoids unnecessary additional agents, endpoints, and database tables.
+
+Future development will focus on stronger answer grounding, ticket-creation reliability, screenshot lifecycle management, and frontend integration.
+
+---
