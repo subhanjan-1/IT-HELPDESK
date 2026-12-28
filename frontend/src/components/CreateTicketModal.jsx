@@ -1,0 +1,179 @@
+import { useState } from 'react'
+
+const CATEGORIES = ['Hardware', 'Software', 'Network', 'Other']
+const PRIORITIES = ['Low', 'Medium', 'High']
+
+export function CreateTicketModal({ isOpen, onClose, onSubmit, submitting = false }) {
+  const [title, setTitle] = useState('')
+  const [category, setCategory] = useState(CATEGORIES[0])
+  const [priority, setPriority] = useState('Medium')
+  const [description, setDescription] = useState('')
+  const [error, setError] = useState('')
+
+  if (!isOpen) return null
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
+
+    const trimmedTitle = title.trim()
+    const trimmedDescription = description.trim()
+    if (trimmedTitle.length < 3) {
+      setError('Title must be at least 3 characters.')
+      return
+    }
+    if (trimmedDescription.length < 5) {
+      setError('Description must be at least 5 characters.')
+      return
+    }
+
+    try {
+      await onSubmit({
+        title: trimmedTitle,
+        category,
+        priority,
+        description: trimmedDescription,
+      })
+      setTitle('')
+      setCategory(CATEGORIES[0])
+      setPriority('Medium')
+      setDescription('')
+      setError('')
+      onClose()
+    } catch (err) {
+      setError(err.message || 'Failed to create ticket.')
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#07101F]/70 px-4 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-ticket-title"
+    >
+      <div className="w-full max-w-md rounded-2xl border border-[#E2E7EE] bg-white p-6 shadow-2xl">
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <div>
+            <h2 id="create-ticket-title" className="text-lg font-semibold text-[#0B1628]">
+              Create Support Ticket
+            </h2>
+            <p className="mt-0.5 text-xs text-[#475D7A]">
+              Describe your issue and our IT team will follow up.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close modal"
+            className="rounded-lg px-2 py-1 text-sm text-[#475D7A] transition hover:bg-[#F5F7FA] hover:text-[#0B1628]"
+          >
+            ✕
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+              {error}
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="ticket-title" className="mb-1 block text-xs font-semibold text-[#0B1628]">
+              Title
+            </label>
+            <input
+              id="ticket-title"
+              type="text"
+              required
+              minLength={3}
+              maxLength={255}
+              disabled={submitting}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Brief summary of the issue"
+              className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-2 text-sm text-[#0B1628] outline-none transition focus:border-[#1B3A63] disabled:opacity-60"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="ticket-category" className="mb-1 block text-xs font-semibold text-[#0B1628]">
+                Category
+              </label>
+              <select
+                id="ticket-category"
+                disabled={submitting}
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-2 text-sm text-[#0B1628] outline-none transition focus:border-[#1B3A63] disabled:opacity-60"
+              >
+                {CATEGORIES.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="ticket-priority" className="mb-1 block text-xs font-semibold text-[#0B1628]">
+                Priority
+              </label>
+              <select
+                id="ticket-priority"
+                disabled={submitting}
+                value={priority}
+                onChange={(e) => setPriority(e.target.value)}
+                className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-2 text-sm text-[#0B1628] outline-none transition focus:border-[#1B3A63] disabled:opacity-60"
+              >
+                {PRIORITIES.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="ticket-description" className="mb-1 block text-xs font-semibold text-[#0B1628]">
+              Description
+            </label>
+            <textarea
+              id="ticket-description"
+              required
+              minLength={5}
+              maxLength={1000}
+              rows={4}
+              disabled={submitting}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Share details, error messages, or steps already tried"
+              className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-2 text-sm text-[#0B1628] outline-none transition focus:border-[#1B3A63] disabled:opacity-60"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={submitting}
+              className="rounded-lg border border-[#E2E7EE] bg-white px-4 py-2 text-xs font-medium text-[#475D7A] transition hover:bg-[#F5F7FA] hover:text-[#0B1628] disabled:opacity-60"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="rounded-lg bg-[#1B3A63] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#142D4F] disabled:opacity-60"
+            >
+              {submitting ? 'Submitting...' : 'Submit Ticket'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
