@@ -12,7 +12,9 @@ from src.routes.user import router as user_router
 from src.schemas.response_schema import ApiResponse
 from src.routes.documents import router as documents_router
 from src.routes.chat import router as chat_router
- 
+from src.routes.tickets import router as tickets_router
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
@@ -41,6 +43,9 @@ register_exception_handlers(app)
 app.include_router(user_router)
 app.include_router(documents_router)
 app.include_router(chat_router)
+app.include_router(tickets_router)
+
+
 @app.get("/health", response_model=ApiResponse[dict])
 def health():
     return ApiResponse(
