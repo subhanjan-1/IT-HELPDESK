@@ -1,5 +1,6 @@
 import base64
 import logging
+import re
 import ast
 import json
 
@@ -25,11 +26,15 @@ from src.schemas.chat_schema import (
     ChatSessionDetail,
     ChatResponse,
     ChatMessageResponse,
+    PendingTicketProposal,
+    TicketConfirmRequest,
+    TicketConfirmResponse,
 )
 
 from src.agent.helpdesk_agent import (
     helpdesk_agent,
     prepare_ticket_details,
+    prepare_ticket_draft,
 )
 
 from src.tools.tickets_tools import create_ticket_tool
@@ -54,6 +59,11 @@ router = APIRouter(
 logger = logging.getLogger(__name__)
 
 MAX_IMAGE_SIZE = 5 * 1024 * 1024
+
+TICKET_REQUEST_PATTERN = re.compile(
+    r"\b(create|make|raise|open|submit|log|file)\s+(a\s+|an\s+|the\s+|me\s+a\s+)?(support\s+)?ticket\b",
+    re.IGNORECASE,
+)
 
 
 # Create chat session
@@ -163,14 +173,18 @@ def create_message(
             }
         )
 
-    # 3. Check whether previous AI message offered ticket creation
+    # 3. Check whether previous AI message offered or drafted a ticket
     ticket_pending = False
+    ticket_draft_pending = False
 
     if history and history[-1]["role"] == "assistant":
         last_answer = history[-1]["content"].strip()
 
         ticket_pending = last_answer.endswith(
             "Would you like me to create a support ticket?"
+        )
+        ticket_draft_pending = last_answer.endswith(
+            "click **Send** to create it."
         )
 
     upload_result = None
@@ -239,6 +253,19 @@ def create_message(
             doc_link=(upload_result["hosted_url"] if upload_result else None),
         )
 
+        # Auto-name new conversations from the first user message
+        if not history and session.title.strip().lower() in {
+            "new conversation",
+            "new chat",
+            "",
+        }:
+            session.title = (
+                f"{question[:47].rstrip()}..."
+                if len(question) > 50
+                else question
+            )
+            db.commit()
+
     except Exception:
 
         db.rollback()
@@ -257,8 +284,9 @@ def create_message(
 
     answer = None
     sources = []
-    # 6. Handle pending ticket approval
-    if ticket_pending:
+    pending_ticket = None
+    # 6. Handle pending ticket approval (offer -> show draft; draft -> create ticket)
+    if ticket_pending or ticket_draft_pending:
 
         try:
             decision = prepare_ticket_details(
@@ -292,14 +320,12 @@ def create_message(
                     "Please describe the problem."
                 )
 
-            else:
-
+            elif ticket_draft_pending:
                 try:
-                    # 7. Execute existing ticket creation tool
                     ticket_result = create_ticket_tool.invoke(
                         {
-                            "title": decision.title,
-                            "description": decision.description,
+                            "title": decision.title.strip(),
+                            "description": decision.description.strip(),
                             "category": decision.category,
                             "user_id": current_user.id,
                         }
@@ -310,28 +336,34 @@ def create_message(
 
                     ticket = ticket_result["data"]
 
-                    # 8. Build confirmation from actual result
                     answer = (
-                        f"Your support ticket has been created "
-                        f"successfully!\n\n"
-                        f"Ticket ID: {ticket['ticket_id']}\n"
-                        f"Title: {ticket['title']}\n"
-                        f"Category: {ticket['category']}\n"
-                        f"Priority: {ticket['priority']}\n"
-                        f"Status: {ticket['status']}"
+                        "Your support ticket has been created successfully!\n\n"
+                        f"**Ticket ID:** #{ticket['ticket_id']}\n"
+                        f"**Title:** {ticket['title']}\n"
+                        f"**Category:** {ticket['category']}\n"
+                        f"**Priority:** {ticket['priority']}\n"
+                        f"**Status:** {ticket['status']}"
                     )
-
                 except Exception:
-
                     logger.exception(
                         "Ticket creation failed for user %s",
                         current_user.id,
                     )
-
                     raise HTTPException(
                         status_code=503,
                         detail="Unable to create support ticket",
                     )
+
+            else:
+                pending_ticket = PendingTicketProposal(
+                    title=decision.title[:255],
+                    description=decision.description[:1000],
+                    category=decision.category,
+                )
+                answer = (
+                    "Sure! Here is the support ticket draft based on our conversation. "
+                    "Please review or edit the details below and click **Send** to create it."
+                )
 
     # 9. Normal Gemini conversation
     if answer is None:
@@ -368,6 +400,23 @@ def create_message(
 
             if not answer:
                 raise ValueError("AI returned an empty response")
+
+            if TICKET_REQUEST_PATTERN.search(question):
+                try:
+                    draft = prepare_ticket_draft(
+                        history=history,
+                        latest_message=question,
+                    )
+                    pending_ticket = PendingTicketProposal(
+                        title=draft.title[:255],
+                        description=draft.description[:1000],
+                        category=draft.category,
+                    )
+                except Exception:
+                    logger.exception(
+                        "Failed to prepare pending ticket draft for session %s",
+                        session_id,
+                    )
 
         except Exception:
 
@@ -408,10 +457,83 @@ def create_message(
 
     # 11. Return both messages
     return ChatMessageResponse(
-    user_message=ChatResponse.model_validate(user_message),
-    ai_message=ChatResponse.model_validate(ai_message),
-    sources=sources,
+        user_message=ChatResponse.model_validate(user_message),
+        ai_message=ChatResponse.model_validate(ai_message),
+        sources=sources,
+        pending_ticket=pending_ticket,
+    )
+
+
+# Human-in-the-loop: confirm & invoke create_ticket_tool
+@router.post(
+    "/sessions/{session_id}/confirm-ticket",
+    response_model=TicketConfirmResponse,
 )
+def confirm_ticket(
+    session_id: int,
+    data: TicketConfirmRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    repository = ChatRepository(db)
+
+    session = repository.get_session(
+        session_id,
+        current_user.id,
+    )
+
+    if session is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Chat session not found",
+        )
+
+    try:
+        ticket_result = create_ticket_tool.invoke(
+            {
+                "title": data.title.strip(),
+                "description": data.description.strip(),
+                "category": data.category,
+                "user_id": current_user.id,
+            }
+        )
+
+        if not ticket_result.get("success"):
+            raise RuntimeError("Ticket creation was unsuccessful")
+
+        ticket = ticket_result["data"]
+
+        answer = (
+            "Your support ticket has been created successfully!\n\n"
+            f"**Ticket ID:** #{ticket['ticket_id']}\n"
+            f"**Title:** {ticket['title']}\n"
+            f"**Category:** {ticket['category']}\n"
+            f"**Priority:** {ticket['priority']}\n"
+            f"**Status:** {ticket['status']}"
+        )
+
+        ai_message = repository.create_chat(
+            session_id=session_id,
+            user_id=current_user.id,
+            content=answer,
+            role=ChatRole.AI,
+            sources=[],
+        )
+    except Exception:
+        db.rollback()
+        logger.exception(
+            "Human-confirmed ticket creation failed for session %s",
+            session_id,
+        )
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to create support ticket",
+        )
+
+    return TicketConfirmResponse(
+        ai_message=ChatResponse.model_validate(ai_message),
+        ticket=ticket,
+    )
 
 
 # Delete chat session

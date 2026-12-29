@@ -6,6 +6,7 @@ export function Navbar({ variant = 'light' }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const isDark = variant === 'dark'
+  const logoTarget = isAuthenticated ? (isAdmin ? '/admin' : '/home') : '/login'
 
   const handleLogout = () => {
     logout()
@@ -32,7 +33,7 @@ export function Navbar({ variant = 'light' }) {
       }
     >
       <div className="flex w-full items-center justify-between px-6 py-4">
-        <Link to="/home" className="flex items-center gap-2.5">
+        <Link to={logoTarget} className="flex items-center gap-2.5">
           <div
             className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold text-white shadow-sm ${
               isDark

@@ -16,7 +16,10 @@ from src.schemas.ticket_schema import TicketCreate
  
 load_dotenv(BASE_DIR / ".env")
  
-TICKET_PRIORITY_POLICY_BLOB_NAME = "resolveiq_ticket_priority_reference.pdf"
+TICKET_PRIORITY_POLICY_BLOB_NAME = os.getenv(
+    "TICKET_PRIORITY_POLICY_BLOB_NAME",
+    "IT_Helpdesk_SLA_and_Ticket_Lifecycle_Policy.pdf",
+)
  
  
 def ticket_priority_decision(

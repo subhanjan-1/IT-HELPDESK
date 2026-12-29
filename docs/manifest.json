@@ -1,0 +1,98 @@
+[
+  {
+    "filename": "IT Helpdesk SLA and Ticket Lifecycle Policy.pdf",
+    "file_type": "pdf",
+    "document_description": "Defines helpdesk intake, business-hour and 24x7 SLAs, escalation timers, ticket status transitions, closure and reopening at NexaCore.",
+    "category": "Other",
+    "page_count": 6,
+    "version": "1.0"
+  },
+  {
+    "filename": "Hardware Lifecycle and Replacement Policy.pdf",
+    "file_type": "pdf",
+    "document_description": "Sets laptop and desktop refresh schedules, repair and loaner rules, peripheral eligibility, loss reporting and asset return procedures.",
+    "category": "Hardware",
+    "page_count": 6,
+    "version": "1.0"
+  },
+  {
+    "filename": "Software Licensing and Installation Policy.pdf",
+    "file_type": "pdf",
+    "document_description": "Covers approved applications, purchase approvals, compatibility testing, patch deadlines, license reclamation and prohibited software.",
+    "category": "Software",
+    "page_count": 6,
+    "version": "1.0"
+  },
+  {
+    "filename": "VPN and Remote Access Policy.pdf",
+    "file_type": "pdf",
+    "document_description": "Defines VPN enrollment, supported platforms, MFA, session timers, public Wi-Fi safeguards, travel approval and error diagnosis.",
+    "category": "Network",
+    "page_count": 6,
+    "version": "1.0"
+  },
+  {
+    "filename": "Password MFA and Account Access Policy.pdf",
+    "file_type": "pdf",
+    "document_description": "Defines password standards, lockout and self-service reset, MFA recovery, privileged access and identity lifecycle for employees and contractors.",
+    "category": "Other",
+    "page_count": 6,
+    "version": "1.0"
+  },
+  {
+    "filename": "Data Backup Recovery and Cloud Storage Policy.pdf",
+    "file_type": "pdf",
+    "document_description": "Defines approved storage, scheduled backups, retention, recovery targets, restore requests, corrupted-file handling and controls on external sharing.",
+    "category": "Software",
+    "page_count": 6,
+    "version": "1.0"
+  },
+  {
+    "filename": "Corporate Wi-Fi and Office Network Policy.txt",
+    "file_type": "txt",
+    "document_description": "Sets corporate and guest wireless rules, certificate onboarding, wired network requests, traffic limits and office connectivity troubleshooting.",
+    "category": "Network",
+    "page_count": 6,
+    "version": "1.0"
+  },
+  {
+    "filename": "Email Collaboration and Phishing Policy.txt",
+    "file_type": "txt",
+    "document_description": "Covers mailbox and attachment limits, shared access, collaboration retention, phishing reporting, quarantine release and external forwarding rules.",
+    "category": "Software",
+    "page_count": 6,
+    "version": "1.0"
+  },
+  {
+    "filename": "Printer Scanner and Peripheral Support Policy.txt",
+    "file_type": "txt",
+    "document_description": "Defines managed printing and scanning, badge release, supply restocking, peripheral diagnostics and standard replacement eligibility.",
+    "category": "Hardware",
+    "page_count": 6,
+    "version": "1.0"
+  },
+  {
+    "filename": "BYOD and Mobile Device Security Policy.txt",
+    "file_type": "txt",
+    "document_description": "Defines mobile enrollment, OS and patch requirements, approved work apps, selective wipe, personal privacy and reimbursement rules.",
+    "category": "Hardware",
+    "page_count": 6,
+    "version": "1.0"
+  },
+  {
+    "filename": "Incident Management and Major Outage SOP.txt",
+    "file_type": "txt",
+    "document_description": "Defines major outage declaration, incident command, status cadence, linked tickets, restoration checks and post-incident review timelines.",
+    "category": "Network",
+    "page_count": 6,
+    "version": "1.0"
+  },
+  {
+    "filename": "Onboarding and Offboarding IT Checklist and FAQ.txt",
+    "file_type": "txt",
+    "document_description": "Covers Day-1 provisioning, transfers, exit cutoffs, asset return, mailbox delegation and 20 end-user FAQ ticket mappings.",
+    "category": "Other",
+    "page_count": 6,
+    "version": "1.0"
+  }
+]

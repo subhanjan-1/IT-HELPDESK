@@ -29,6 +29,10 @@ database/*.sqlite
 database/*.sqlite-shm
 database/*.sqlite-wal
 *.db
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3
 data/uploads/
 data/chroma_db/
 server/database/chroma_db/
@@ -58,4 +62,4 @@ server/database/
 
 # Local notes
 it_helpdesk_build_plan.md
-my_data
+
