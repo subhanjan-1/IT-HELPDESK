@@ -1,9 +1,26 @@
 import { useState } from 'react'
 
 function renderInline(text, keyPrefix) {
-  const parts = text.split(/(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*|_[^_]+_)/g)
+  const parts = text.split(
+    /(\[[^\]]+\]\([^)]+\)|\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*|_[^_]+_)/g
+  )
   return parts.map((part, i) => {
     const key = `${keyPrefix}-${i}`
+    const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
+    if (linkMatch) {
+      const [, label, href] = linkMatch
+      return (
+        <a
+          key={key}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-[#1B3A63] underline decoration-[#1B3A63]/40 underline-offset-2 hover:decoration-[#1B3A63]"
+        >
+          {label}
+        </a>
+      )
+    }
     if (part.startsWith('***') && part.endsWith('***') && part.length > 6) {
       return (
         <strong key={key} className="font-semibold italic text-[#0B1628]">
