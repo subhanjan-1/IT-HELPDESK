@@ -61,7 +61,24 @@ This creates three admin accounts using the credentials configured in `.env`.
 
 Existing usernames are skipped.
 
-### 5. Start the FastAPI server
+### 5. Add the shared policy document records
+
+From the `server` directory, run:
+
+```bash
+python -m src.scripts.seed_documents
+```
+
+The script adds the 12 shared policy document records to the local SQLite
+`documents` table. Existing rows with the same document IDs and names are
+skipped, so the script can be run again safely. If an ID or unique document
+name/blob name conflicts with a different record, the script stops and rolls
+back its changes.
+
+This script only adds database metadata. It does not upload files to Azure,
+create local copies under `server/docs/`, or ingest documents into ChromaDB.
+
+### 6. Start the FastAPI server
 
 ```bash
 python -m uvicorn src.main:app --reload --host 127.0.0.1 --port 8081
