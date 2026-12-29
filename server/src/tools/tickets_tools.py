@@ -100,6 +100,8 @@ def create_ticket_tool(
     description: str,
     category: Literal["Hardware", "Software", "Network", "Other"],
     user_id: Annotated[int, InjectedToolArg],
+    image_url: str | None = None,
+    image_urls: list[str] | None = None,
 ) -> dict:
     """Classify and create a helpdesk ticket for the authenticated user.
  
@@ -108,6 +110,8 @@ def create_ticket_tool(
         description: Details about the issue and its impact.
         category: One of Hardware, Software, Network, or Other.
         user_id: Authenticated user ID injected by the application.
+        image_url: Optional Azure Blob URL for a reference image.
+        image_urls: Optional list of Azure Blob URLs for reference images.
     """
     if user_id <= 0:
         raise ValueError("A valid authenticated user ID is required")
@@ -117,7 +121,9 @@ def create_ticket_tool(
             title=title,
             description=description,
             category=category,
-        )
+        ),
+        image_url=image_url,
+        image_urls=image_urls,
     )
  
     with SessionLocal() as db:
@@ -136,6 +142,7 @@ def create_ticket_tool(
                 "category": ticket.category,
                 "priority": ticket.priority,
                 "status": ticket.status,
+                "image_url": ticket.image_url,
             },
         }
     

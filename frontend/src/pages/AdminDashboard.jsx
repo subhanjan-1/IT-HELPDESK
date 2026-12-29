@@ -18,6 +18,7 @@ export function AdminDashboard() {
     total: 0,
     open: 0,
     in_progress: 0,
+    hold: 0,
     resolved: 0,
     closed: 0,
   })
@@ -156,10 +157,11 @@ export function AdminDashboard() {
           </div>
         )}
 
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
           <SummaryStatCard label="Total Tickets" value={stats.total} hint="All submitted" />
           <SummaryStatCard label="Open" value={stats.open} hint="Awaiting action" />
           <SummaryStatCard label="In Progress" value={stats.in_progress} hint="Being resolved" />
+          <SummaryStatCard label="Hold" value={stats.hold ?? 0} hint="Paused / waiting" />
           <SummaryStatCard label="Resolved" value={stats.resolved} hint="Completed" />
           <SummaryStatCard label="Closed" value={stats.closed} hint="Archived" />
         </section>
