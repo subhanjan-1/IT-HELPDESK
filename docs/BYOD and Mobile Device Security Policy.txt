@@ -1,0 +1,238 @@
+=== PAGE 1 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-010 | Hardware | v1.0
+
+BYOD and Mobile Device Security Policy
+
+Policy ID: NC-IT-010 | Version: 1.0
+Effective Date: 2027-01-04 | Next Review Date: 2028-01-04
+Owner: Endpoint and Asset Operations | Ticket Category: Hardware
+Applies To: Enrolled personal phones and tablets used for company work
+
+1. Purpose and scope
+
+This policy governs personal smartphones and tablets enrolled for approved work applications. It does not authorize a personal computer, corporate Wi-Fi entitlement or installation of the desktop VPN client. The personal device stays the user's property; NexaCore controls only approved work access, corporate credentials and the managed work container on personal devices.
+
+NexaCore Systems Pvt. Ltd. issued this fictional policy for knowledge-base testing. The ticket category for the main workflow is Hardware. If triage identifies a different failing service, L1 updates the category and records why, without changing the original receipt time. A cross-service event may require linked records with their own categories; it does not add a new option to the portal.
+
+2. Policy statements and rules
+
+2.1 Supported devices and patch age
+
+BYOD and Mobile Device Security Policy | Hardware | Enrolled personal phones and tablets used for company work
+
+The enrollment minimum is iOS or iPadOS 18, or Android 14 on a vendor-supported device. The device must be current with required security updates and have no more than 60 calendar days of patch lag, measured against the latest applicable vendor security release. Endpoint Operations blocks devices that lack encryption, violate required deadlines or are rooted or jailbroken. A higher OS major version alone does not prove compliance.
+
+2.2 Passcode and lock settings
+
+BYOD and Mobile Device Security Policy | Hardware | Enrolled personal phones and tablets used for company work
+
+Require a minimum 6-digit device PIN or an approved stronger passcode and auto-lock within 2 minutes. Biometrics are allowed only with the compliant fallback passcode. The managed application lock engages after 5 minutes of inactivity. An unlocked personal session does not bypass the work-app PIN or company MFA.
+
+2.3 Container boundary
+
+BYOD and Mobile Device Security Policy | Hardware | Enrolled personal phones and tablets used for company work
+
+Android uses a managed work profile; iOS and iPadOS use managed apps and managed account separation. Work files open only in approved apps and use managed storage. Clipboard, open-in and unmanaged backup restrictions are applied to work data. Do not enroll a shared family device or lend a device while a work app is unlocked.
+
+2.4 Approved apps and connectivity
+
+BYOD and Mobile Device Security Policy | Hardware | Enrolled personal phones and tablets used for company work
+
+Approved mobile apps include managed Outlook, Teams, OneDrive, the corporate enrollment agent and the approved authenticator. Applications must come from the approved store or managed assignment. Office BYOD uses NexaCore-Guest or cellular, never the NexaCore-Corp device certificate. Desktop VPN access and unmanaged mail clients are not part of mobile enrollment.
+
+=== PAGE 2 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-010 | Hardware | v1.0
+
+2. Policy statements and rules (continued)
+
+2.5 What the administrator can see
+
+BYOD and Mobile Device Security Policy | Hardware | Enrolled personal phones and tablets used for company work
+
+The enrollment record contains device model, OS, compliance state, managed app inventory and company identity association. Endpoint Operations does not use this workflow to inspect personal messages, browsing history, camera roll or files. For incident investigation, only authorized staff can access relevant enrollment and sign-in evidence. A personal repair shop does not receive work data or unlock details from the service desk.
+
+2.6 Selective wipe on loss or exit
+
+BYOD and Mobile Device Security Policy | Hardware | Enrolled personal phones and tablets used for company work
+
+Security Operations authorizes a selective wipe of an enrolled personal device after loss, compromise or an authorized exit. Disable work access and revoke tokens whether or not the device is online. If it is offline, record the queued wipe and confirm execution when it reconnects. Personal data must not be targeted by a full-device wipe under this policy.
+
+2.7 Reimbursement boundaries
+
+BYOD and Mobile Device Security Policy | Hardware | Enrolled personal phones and tablets used for company work
+
+BYOD is optional unless a distinct approved arrangement exists. The standard plan reimburses eligible incremental mobile data charges up to INR 750 per calendar month with manager approval, itemized receipts and a valid cost center. Device purchases, repairs and personal plan base fees are excluded. Claims go to Finance within 30 calendar days after the billing period closes.
+
+2.8 Replace, sell or retire a personal device
+
+BYOD and Mobile Device Security Policy | Hardware | Enrolled personal phones and tablets used for company work
+
+Remove the registered authentication factor only after setting up a replacement or coordinating recovery. Endpoint Operations removes the work profile and revokes access, then confirms whether the device can be unenrolled. Do not resell an enrolled device until that check is recorded. A factory reset done by the owner does not by itself prove that old company sessions were revoked.
+
+2.9 Patch-age example
+
+BYOD and Mobile Device Security Policy | Hardware | Enrolled personal phones and tablets used for company work
+
+A supported Android device has the required major version but is 65 calendar days behind its latest applicable vendor security release. It fails the 60-day patch-lag rule and cannot rely on major version alone. Install the approved vendor update and recheck compliance before using work apps. If the vendor no longer supports the device, ask for an approved corporate alternative rather than changing the date or bypassing enrollment. Record only the OS and security patch information necessary for support.
+
+=== PAGE 3 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-010 | Hardware | v1.0
+
+3. Step-by-step user and Helpdesk procedures
+
+3.1 Enroll with MDM
+
+BYOD and Mobile Device Security Policy | Hardware | Enrolled personal phones and tablets used for company work
+
+1. Review the consent notice and confirm OS, patch and passcode compliance.
+2. Install the managed enrollment agent and sign in with your company identity and approved MFA.
+3. Accept the work profile or managed app assignments.
+4. Open managed Outlook and Teams and confirm the compliance status. If enrollment fails, provide OS release, model, non-sensitive error and time.
+
+3.2 Restore access after a compliance block
+
+BYOD and Mobile Device Security Policy | Hardware | Enrolled personal phones and tablets used for company work
+
+1. Check the stated violation in the enrollment agent.
+2. Apply the approved OS update or passcode fix without moving work data to personal apps.
+3. Refresh compliance once and test the work app.
+4. If still blocked, open a Hardware ticket with the reason and time. Do not remove the management agent unless Endpoint Operations directs it.
+
+3.3 Report a lost enrolled phone
+
+BYOD and Mobile Device Security Policy | Hardware | Enrolled personal phones and tablets used for company work
+
+1. Call +1 202-555-0142 immediately and report High Hardware.
+2. Give the model, last known time, work account and safe callback, noting whether it was also an MFA device.
+3. Security Operations coordinates session revocation and selective wipe.
+4. If recovered, leave work access disabled until authorized re-enrollment. Do not wait for the device to come online before calling.
+
+3.4 Unenroll during exit or replacement
+
+BYOD and Mobile Device Security Policy | Hardware | Enrolled personal phones and tablets used for company work
+
+1. Confirm the authorized exit or replacement ticket and identify the registered device.
+2. Verify approved work files are already in managed storage.
+3. Let Endpoint Operations retire the work profile and Identity and Access Management remove the associated work factor as appropriate.
+4. Check managed apps no longer access company data. An offline wipe remains tracked, while revoked credentials stay blocked.
+
+3.5 Ticket submission and evidence checklist
+
+BYOD and Mobile Device Security Policy | Hardware | Enrolled personal phones and tablets used for company work
+
+Use the title format "Hardware: service or asset - symptom or requested action". In the description enter the start time in IST, affected location, people or devices, exact redacted error, reproducible steps, business impact, workaround and a safe callback. For requests, include the desired date, approvals and the specific item or entitlement. Link related records rather than duplicating the issue. Use the restricted upload path if L1 requests diagnostic material; never include passwords, tokens, recovery codes or private customer contents.
+
+3.6 Intake channels and reference codes
+
+Create the ticket at support.nexacore.example or email helpdesk@nexacore.example if the portal is inaccessible. For High incidents call +1 202-555-0142 immediately. A routine request is assigned an NC-REQ reference and an incident an NC-INC reference, each followed by six digits, such as NC-INC-000214. Quote that reference on follow-ups and distinguish the time the event started from the time you reported it. If critical services are unavailable, check status.nexacore.example from an approved alternate connection.
+
+=== PAGE 4 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-010 | Hardware | v1.0
+
+4. Priority classification, SLA and escalation
+
+BYOD and Mobile Device Security Policy applies the following response and resolution targets to Hardware tickets for enrolled personal phones and tablets used for company work. L1 confirms priority using the affected scope, available workaround and evidence of security risk. Classify as follows:
+
+• Low: a planned consent review, eligible device enrollment or reimbursement question. Response: 8 business hours. Resolution: 36 business hours.
+
+• Medium: a single compliant user blocked from managed mobile work with no supported alternative and no sign of compromise. Response: 2 business hours. Resolution: 18 business hours.
+
+• High: a lost or stolen enrolled personal device, a rooted enrolled device or suspected disclosure from the work container. Response: 15 elapsed minutes. Resolution: 4 elapsed hours.
+
+4.1 Hours and clock rules
+
+Business hours are Monday-Friday, 09:00-18:00 IST, excluding company holidays. One business day equals 9 business hours. High runs 24x7; P1 is a major outage label and uses High, not a separate priority. Count from receipt; waiting for users, vendors, stock or approval does not pause the clock. A human acknowledgment that identifies ownership and the next action satisfies response; an automatic receipt does not.
+
+4.2 Escalation matrix and contacts
+
+L1 Service Desk (helpdesk@nexacore.example) owns initial triage. L2 is the assigned domain queue reached via l2@nexacore.example; it handles specialist diagnosis. L3 Engineering (l3@nexacore.example) owns code, infrastructure or vendor engineering actions. The IT Manager (itmanager@nexacore.example) owns breach and cross-team decisions. Security Operations (security@nexacore.example) handles security evidence and containment; use the 24x7 phone route for High rather than waiting for email.
+
+For High, L1 pages L2 at intake and pages Security Operations immediately when security is suspected. If still unresolved, page L3 at 30 elapsed minutes and the IT Manager at 2 elapsed hours. For Low and Medium, hand off to L2 by 50% of the resolution target, L3 by 75% and the IT Manager at breach if still unresolved. Escalate any response breach to the duty lead immediately. These are latest handoff times, not required waiting periods.
+
+4.3 Status transitions and closure
+
+Open means received and not yet being worked. In Progress means the assigned owner has begun triage or fulfillment; approval and vendor waits stay here. Resolved means verified restoration, an accepted stable workaround, fulfilled request or documented authorized denial. Closed means the requester accepted resolution or 3 business days (27 business hours) passed in Resolved without a recurrence report. Only these four statuses are used.
+
+For the same issue, reply while Resolved to return the ticket to In Progress. Accrued resolution time is retained and the resolution clock resumes; the time in Resolved is not counted. After Closed, start a linked Open ticket with fresh clocks and keep the prior decision unchanged. Record the final test, approval or delivery evidence before closure. Service-specific delivery and recovery targets do not replace these ticket SLAs.
+
+=== PAGE 5 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-010 | Hardware | v1.0
+
+Case example: Offline loss example
+
+An employee loses a phone holding managed Outlook and the primary MFA factor. The case is High Hardware and requires the immediate on-call route; flag the identity risk at the same time. Identity staff revoke work sessions and the lost factor as appropriate, and authorized endpoint staff queue a selective wipe if the phone is offline. The owner should not wait to see whether it reconnects. After recovery, check the condition and obtain explicit approval before the old device regains access.
+
+5. Exceptions and approval workflow
+
+The line manager and Endpoint Operations may approve an alternate corporate device when a user's personal model is unsupported or enrollment is declined. There is no exception for root, jailbreak, disabled encryption or deliberate patch bypass. Finance approves eligible incremental service expenses. The IT Manager and Security Operations must approve any temporary policy variation that changes which work apps a device can access.
+
+For a Hardware exception under the BYOD and Mobile Device Security Policy, submit a separate linked approval request. Enter the rule, business reason, affected scope, requested start and end, residual risk and the person who removes the exception. The policy owner records approvals before implementation, sets an expiry reminder and confirms revocation or renewal by the approved end. The standard rule applies while a decision is pending; approval does not change ticket SLA clocks.
+
+6. Non-compliance and security implications
+
+Do not copy work data to personal messaging, cloud storage, device backups or screenshots where blocked. Unsupported or compromised devices may lose work access and require selective wipe. For personal BYOD, authorized staff remove managed work apps, profiles and tokens, not personal photos or device-wide contents. User consent and acknowledgment are required before enrollment.
+
+For suspected compromise, contain only as authorized and use the High on-call route. L1 documents what was observed, when and what protective action is already in place. Do not attach private evidence to bulk messages. The incident owner separates suspected facts from verified facts, uses restricted notes for evidence and records which team authorized restoration. Support staff should not infer a disciplinary outcome from a ticket.
+
+7. Frequently asked questions
+
+7.1 Q: Can IT erase all my photos if I leave?
+
+A: The personal BYOD workflow authorizes managed-work selective wipe, not full-device wipe. Managed app data and work profiles are removed.
+
+7.2 Q: Can I use a rooted Android phone if it has the latest patch?
+
+A: No. Rooted or jailbroken devices cannot enroll even if patch level and encryption appear current.
+
+7.3 Q: Can I put my phone on NexaCore-Corp after enrollment?
+
+A: No. Use NexaCore-Guest or cellular for mobile work. Corporate wireless uses a managed workstation certificate.
+
+7.4 Q: Will the work profile be backed up with my private backup?
+
+A: No. Work data stays within approved managed apps and cloud repositories; unmanaged backups of work data are blocked.
+
+=== PAGE 6 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-010 | Hardware | v1.0
+
+7. Frequently asked questions (continued)
+
+BYOD and Mobile Device Security Policy | Hardware | Enrolled personal phones and tablets used for company work
+
+7.5 Q: Does IT buy me a new phone for BYOD?
+
+A: No. Standard reimbursement covers eligible incremental data up to INR 750 per month, not hardware purchase or repair.
+
+7.6 Q: My patch is behind. Can I continue using Teams?
+
+A: Access depends on device compliance, vendor support and applicable patch deadlines. Update through the vendor and refresh the compliance status.
+
+7.7 Q: Should I remove MDM after switching phones?
+
+A: Let Endpoint Operations retire the old profile after verifying the new device and any authentication transfer. Do not simply remove the listing yourself.
+
+7.8 Q: What happens if my missing phone is offline?
+
+A: Support revokes work access immediately and tracks the queued selective wipe. The wipe executes once the device connects and receives the command.
+
+7.9 Q: Can a family member use the same tablet for my work apps?
+
+A: No. Do not enroll devices shared with other users. A family member must not have access to the managed profile.
+
+7.10 Q: What if I don't want to enroll my personal device?
+
+A: Decline enrollment and ask your manager about an approved corporate alternative. You cannot use unmanaged apps to reach protected company data.
+
+7.11 Evidence for service acceptance
+
+On authorized exit, record the time sign-in was disabled, the work profile retirement request and the wipe confirmation or pending status. Lack of a wipe receipt while offline is not permission to keep the identity active. Verify that remaining managed data cannot be used by the departed employee, and keep queued action tracking visible. Do not ask for an image of the user's personal home screen or gallery as proof. A test in the managed app is sufficient after approved re-enrollment when applicable.
+
+8. Revision history and related policy cross-references
+
+1.0 | 2027-01-04 | Initial issue. Endpoint and Asset Operations maintains this policy, validates cross-references when related limits change and reviews it by 2028-01-04.
+
+• NC-IT-001: IT Helpdesk SLA and Ticket Lifecycle Policy
+• NC-IT-002: Hardware Lifecycle and Replacement Policy
+• NC-IT-005: Password, MFA and Account Access Policy
+• NC-IT-007: Corporate Wi-Fi and Office Network Policy
+• NC-IT-012: Onboarding and Offboarding IT Checklist and FAQ

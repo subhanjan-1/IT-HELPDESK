@@ -1,0 +1,281 @@
+=== PAGE 1 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-012 | Other | v1.0
+
+Onboarding and Offboarding IT Checklist and FAQ
+
+Policy ID: NC-IT-012 | Version: 1.0
+Effective Date: 2027-01-04 | Next Review Date: 2028-01-04
+Owner: Workforce IT Operations | Ticket Category: Other
+Applies To: Employees, contractors, hiring managers, sponsors and hr coordinators
+
+1. Purpose and scope
+
+This policy coordinates authorized joiner, mover and leaver requests. A workforce parent ticket tracks the entire handoff under Other. Linked component tickets are categorized by the service actually being worked on, such as Hardware for device custody and Software for mailbox permissions. HR or an authorized contractor sponsor establishes the effective date and requested access package.
+
+NexaCore Systems Pvt. Ltd. issued this fictional policy for knowledge-base testing. The ticket category for the main workflow is Other. If triage identifies a different failing service, L1 updates the category and records why, without changing the original receipt time. A cross-service event may require linked records with their own categories; it does not add a new option to the portal.
+
+2. Policy statements and rules
+
+2.1 Start-date intake and dependencies
+
+Onboarding and Offboarding IT Checklist and FAQ | Other | Employees, contractors, hiring managers, sponsors and hr coordinators
+
+A hiring manager submits the approved role, start time in IST, work site, contact method, cost center and equipment needs at least 5 business days before start. Contractors need a named sponsor and end date; grants are at most 90 calendar days unless renewed. Include manager and system owner approvals for restricted groups. Do not include government identity scans or private contact details in the ordinary ticket narrative.
+
+2.2 Hardware and baseline availability
+
+Onboarding and Offboarding IT Checklist and FAQ | Other | Employees, contractors, hiring managers, sponsors and hr coordinators
+
+For a complete on-time request, stage a compliant computer and assigned peripherals by 17:00 IST on the business day before start. Arrange office pickup or tracked remote delivery for Day 1; record serial and custody. Activate identity and email no earlier than the authorized start time and target baseline access by 10:00 IST on Day 1 or within 1 business hour of a later authorized start. These are provisioning targets, not helpdesk SLAs.
+
+2.3 Day-1 VPN, Git and IDE access
+
+Onboarding and Offboarding IT Checklist and FAQ | Other | Employees, contractors, hiring managers, sponsors and hr coordinators
+
+For approved role entitlements, target VPN, Git repository assignment and required managed IDE availability by 14:00 IST on Day 1 or within 4 business hours of a start after 10:00 IST. VPN requires compliant hardware, SSO and MFA. Git needs the repository owner and named role; a paid IDE needs cost center and budget approval. Put optional items into separate Low requests rather than delaying baseline sign-in.
+
+2.4 Department transfer controls
+
+Onboarding and Offboarding IT Checklist and FAQ | Other | Employees, contractors, hiring managers, sponsors and hr coordinators
+
+The old and new managers submit the transfer plan at least 5 business days ahead. Record the effective time, access to remove, new roles and business records to hand over. Access owners validate assignments on the effective date and revoke former roles unless approved overlap is recorded. Reassess unused licenses after transfer and use managed team storage for documents that the old team still needs.
+
+=== PAGE 2 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-012 | Other | v1.0
+
+2. Policy statements and rules (continued)
+
+2.5 Normal and urgent offboarding
+
+Onboarding and Offboarding IT Checklist and FAQ | Other | Employees, contractors, hiring managers, sponsors and hr coordinators
+
+HR submits planned exits at least 2 business days in advance and specifies the exact cutoff time. Identity and Access Management disables sign-in and revokes refresh sessions at the authorized timestamp. Report a missed cutoff or urgent access risk immediately by the High phone route. Also remove VPN groups, repository entitlements and privileged roles, and request selective removal of work data on enrolled personal devices.
+
+2.6 Assets and remote returns
+
+Onboarding and Offboarding IT Checklist and FAQ | Other | Employees, contractors, hiring managers, sponsors and hr coordinators
+
+Office-based leavers return assigned equipment by their last working day. Remote leavers give it to the approved courier within 2 business days after that day. Include laptop, charger and assigned peripherals and retain the receipt. Track the Hardware return independently of sign-in disablement. Do not attempt to hand a company device to the next joiner before Asset Operations confirms sanitation and reissue.
+
+2.7 Mailbox delegation and archive
+
+Onboarding and Offboarding IT Checklist and FAQ | Other | Employees, contractors, hiring managers, sponsors and hr coordinators
+
+Disable the former user's sign-in even if mail must remain available. HR and the Data Owner authorize named internal read-only delegation for up to 30 calendar days, with any sending rights separately approved by Messaging and Collaboration Operations under NC-IT-008. Retain the standard exit mailbox archive for 90 calendar days from exit unless a preservation hold supersedes disposal. Never redirect the account to an external address.
+
+2.8 Verification and acceptance
+
+Onboarding and Offboarding IT Checklist and FAQ | Other | Employees, contractors, hiring managers, sponsors and hr coordinators
+
+The manager confirms required apps, repository access and safe business document custody; IT confirms the equipment and identity records. A successfully sent welcome email does not show that a new hire can sign in. For exits, receipt of equipment does not show that sessions were revoked. Close related tasks independently, and mark the Other parent Resolved only when required actions are verified or documented as completed through approved disposition.
+
+2.9 Day-1 dependency failure
+
+Onboarding and Offboarding IT Checklist and FAQ | Other | Employees, contractors, hiring managers, sponsors and hr coordinators
+
+A new hire receives a laptop on time but cannot sign in because the approved start time has not yet been reached. Verify the HR timestamp rather than creating an alternate account. Once that time passes, if baseline access misses the target and the employee cannot work, classify the individual identity issue Other / Medium and link it to the onboarding parent. Git or IDE delays caused by incomplete approvals are tracked as separate Software work; never provision them by borrowing another employee's license or repository role.
+
+=== PAGE 3 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-012 | Other | v1.0
+
+3. Step-by-step user and Helpdesk procedures
+
+3.1 Submit the workforce checklist
+
+Onboarding and Offboarding IT Checklist and FAQ | Other | Employees, contractors, hiring managers, sponsors and hr coordinators
+
+1. Select Other for the parent and state joiner, mover or leaver.
+2. Give authorized effective date and time, role, sponsor or manager, site, device need and approved app list.
+3. Link role-specific Hardware, Software, Network or Other component tickets as needed.
+4. Keep identity verification and personal addresses in secure fields; update the same parent if the start date changes.
+
+3.2 Day-1 quick start
+
+Onboarding and Offboarding IT Checklist and FAQ | Other | Employees, contractors, hiring managers, sponsors and hr coordinators
+
+1. Verify the asset tag and sign in on a trusted network.
+2. Replace the initial credential and enroll approved MFA.
+3. Test corporate email and SSO, then VPN if assigned.
+4. Test Git with an approved read action and open the managed IDE. If blocked, tell L1 the exact failing step and whether any alternate work is possible; do not repeatedly retry the same password.
+
+3.3 Process a role transfer
+
+Onboarding and Offboarding IT Checklist and FAQ | Other | Employees, contractors, hiring managers, sponsors and hr coordinators
+
+1. Collect written approvals and compare old roles with the new baseline.
+2. Validate new access at the effective time.
+3. Remove old rights and confirm transferred file custody, with any overlap tracked to its expiry.
+4. Audit that old repository, mailbox and privileged rights did not remain by mistake. Report unexpected continued access for immediate review if it exposes restricted resources.
+
+3.4 Complete the exit
+
+Onboarding and Offboarding IT Checklist and FAQ | Other | Employees, contractors, hiring managers, sponsors and hr coordinators
+
+1. At the authorized cutoff disable identity, revoke sessions and remove entitlements.
+2. Initiate selective wipe for an enrolled personal device where applicable.
+3. Arrange courier or office receipt, archive approved mail and files, and assign any named read-only delegate.
+4. Record completion timestamps and verify both the return and access revocation before resolving the parent. Security evidence remains restricted.
+
+3.5 Ticket submission and evidence checklist
+
+Onboarding and Offboarding IT Checklist and FAQ | Other | Employees, contractors, hiring managers, sponsors and hr coordinators
+
+Use the title format "Other: service or asset - symptom or requested action". In the description enter the start time in IST, affected location, people or devices, exact redacted error, reproducible steps, business impact, workaround and a safe callback. For requests, include the desired date, approvals and the specific item or entitlement. Link related records rather than duplicating the issue. Use the restricted upload path if L1 requests diagnostic material; never include passwords, tokens, recovery codes or private customer contents.
+
+3.6 Intake channels and reference codes
+
+Create the ticket at support.nexacore.example or email helpdesk@nexacore.example if the portal is inaccessible. For High incidents call +1 202-555-0142 immediately. A routine request is assigned an NC-REQ reference and an incident an NC-INC reference, each followed by six digits, such as NC-INC-000214. Quote that reference on follow-ups and distinguish the time the event started from the time you reported it. If critical services are unavailable, check status.nexacore.example from an approved alternate connection.
+
+=== PAGE 4 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-012 | Other | v1.0
+
+4. Priority classification, SLA and escalation
+
+Onboarding and Offboarding IT Checklist and FAQ applies the following response and resolution targets to Other tickets for employees, contractors, hiring managers, sponsors and HR coordinators. L1 confirms priority using the affected scope, available workaround and evidence of security risk. Classify as follows:
+
+• Low: a complete planned onboarding, transfer or exit checklist submitted in advance. Response: 8 business hours. Resolution: 36 business hours.
+
+• Medium: a new hire cannot perform Day-1 duties because one or more required items are missing, without signs of compromise. Response: 2 business hours. Resolution: 18 business hours.
+
+• High: an unauthorized active identity after the termination deadline, or an urgent offboarding with credible access risk. Response: 15 elapsed minutes. Resolution: 4 elapsed hours.
+
+4.1 Hours and clock rules
+
+Business hours are Monday-Friday, 09:00-18:00 IST, excluding company holidays. One business day equals 9 business hours. High runs 24x7; P1 is a major outage label and uses High, not a separate priority. Count from receipt; waiting for users, vendors, stock or approval does not pause the clock. A human acknowledgment that identifies ownership and the next action satisfies response; an automatic receipt does not.
+
+4.2 Escalation matrix and contacts
+
+L1 Service Desk (helpdesk@nexacore.example) owns initial triage. L2 is the assigned domain queue reached via l2@nexacore.example; it handles specialist diagnosis. L3 Engineering (l3@nexacore.example) owns code, infrastructure or vendor engineering actions. The IT Manager (itmanager@nexacore.example) owns breach and cross-team decisions. Security Operations (security@nexacore.example) handles security evidence and containment; use the 24x7 phone route for High rather than waiting for email.
+
+For High, L1 pages L2 at intake and pages Security Operations immediately when security is suspected. If still unresolved, page L3 at 30 elapsed minutes and the IT Manager at 2 elapsed hours. For Low and Medium, hand off to L2 by 50% of the resolution target, L3 by 75% and the IT Manager at breach if still unresolved. Escalate any response breach to the duty lead immediately. These are latest handoff times, not required waiting periods.
+
+4.3 Status transitions and closure
+
+Open means received and not yet being worked. In Progress means the assigned owner has begun triage or fulfillment; approval and vendor waits stay here. Resolved means verified restoration, an accepted stable workaround, fulfilled request or documented authorized denial. Closed means the requester accepted resolution or 3 business days (27 business hours) passed in Resolved without a recurrence report. Only these four statuses are used.
+
+For the same issue, reply while Resolved to return the ticket to In Progress. Accrued resolution time is retained and the resolution clock resumes; the time in Resolved is not counted. After Closed, start a linked Open ticket with fresh clocks and keep the prior decision unchanged. Record the final test, approval or delivery evidence before closure. Service-specific delivery and recovery targets do not replace these ticket SLAs.
+
+=== PAGE 5 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-012 | Other | v1.0
+
+Case example: Leaver handoff example
+
+A remote leaver stops work on Friday at the authorized cutoff and ships company equipment the following Tuesday, assuming Monday and Tuesday are working days. Identity is disabled and sessions revoked on Friday, regardless of the courier timetable. Keep courier confirmation in the Hardware child and named archive access in Software. The authorized business owner checks shared file custody before the exit, with a hold applied if required. Do not authorize a manager to sign in as the leaver to collect business mail.
+
+5. Exceptions and approval workflow
+
+A late request does not permit early access, shared credentials or disabling security checks. The IT Manager may approve a temporary allocation or shift the delivery plan while HR retains control of activation and termination times. Old and new owners approve any transfer overlap, capped at 5 business days, with a removal date. Security Operations approves any restricted access extension.
+
+For a Other exception under the Onboarding and Offboarding IT Checklist and FAQ, submit a separate linked approval request. Enter the rule, business reason, affected scope, requested start and end, residual risk and the person who removes the exception. The policy owner records approvals before implementation, sets an expiry reminder and confirms revocation or renewal by the approved end. The standard rule applies while a decision is pending; approval does not change ticket SLA clocks.
+
+6. Non-compliance and security implications
+
+Stop using accounts at the effective exit time. Do not copy files to personal storage, give a password to a delegate or allow a departing user's account to remain active for business continuity. HR and Security Operations review unauthorized retention of assets or active access. Asset collection cannot delay disabling the identity.
+
+For suspected compromise, contain only as authorized and use the High on-call route. L1 documents what was observed, when and what protective action is already in place. Do not attach private evidence to bulk messages. The incident owner separates suspected facts from verified facts, uses restricted notes for evidence and records which team authorized restoration. Support staff should not infer a disciplinary outcome from a ticket.
+
+7. Frequently asked questions
+
+7.1 Q: How do I ask for a new starter's IT setup?
+
+A: Other / Low. Use the joiner parent at least 5 business days before start, with manager, cost center, dates and required roles.
+
+7.2 Q: My laptop did not arrive and I cannot start work. What do I log?
+
+A: Hardware / Medium. Include delivery reference, start time and whether a compliant loaner is available; link the onboarding parent.
+
+7.3 Q: The assigned laptop has been stolen. Who do I contact?
+
+A: Hardware / High. Call +1 202-555-0142 immediately and give the asset tag and last known time.
+
+7.4 Q: My first sign-in is locked and I have no workaround. What category?
+
+A: Other / Medium. Provide the sign-in time and error, then use verified self-service or assisted recovery.
+
+7.5 Q: Can I get help enrolling a backup MFA method?
+
+A: Other / Low. Request planned enrollment help; do not share recovery codes in the ticket.
+
+7.6 Q: I approved an MFA prompt I didn't start. What should I do?
+
+A: Other / High. Call immediately and state when you accepted it. Security Operations can revoke existing sessions.
+
+7.7 Q: How do I request VPN for future remote work?
+
+A: Network / Low. Include the managed asset, work dates and VPN role approval.
+
+7.8 Q: My approved VPN fails and I cannot work remotely. What do I log?
+
+A: Network / Medium. Provide client version and error; note whether ordinary SSO works and whether an alternate path is usable.
+
+7.9 Q: What if the whole site's critical office network is unavailable?
+
+A: Network / High. Call the on-call route and give site, floor, wired and wireless symptoms and approximate scope.
+
+=== PAGE 6 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-012 | Other | v1.0
+
+7. Frequently asked questions (continued)
+
+Onboarding and Offboarding IT Checklist and FAQ | Other | Employees, contractors, hiring managers, sponsors and hr coordinators
+
+7.10 Q: How do I ask for a paid IDE?
+
+A: Software / Low. Give the edition, seat count, cost center, quote and required manager and budget-owner approvals.
+
+7.11 Q: I need a Git repository role for next week. What do I select?
+
+A: Software / Low. Add the repository, requested role and owner approval to the component request.
+
+7.12 Q: My managed IDE stopped opening and my work is blocked. What now?
+
+A: Software / Medium. Include the build, error and recent change; note whether a supported alternative works.
+
+7.13 Q: I clicked a suspected phishing link. Do I raise a ticket?
+
+A: Software / High. Use Report Phishing and call the on-call number. Say what you clicked and whether you entered details.
+
+7.14 Q: How do I ask for my new team's role package?
+
+A: Other / Low. Submit a transfer checklist with the effective time and approvals from the old and new owners.
+
+7.15 Q: A leaver can still sign in after the cutoff. What should I select?
+
+A: Other / High. Call immediately, give the approved cutoff time and provide verification evidence without sharing credentials.
+
+7.16 Q: Where do I organize a remote laptop return?
+
+A: Hardware / Low. Request approved courier instructions and hand over the equipment within 2 business days after the last working day.
+
+7.17 Q: Can my manager request access to my archived mailbox?
+
+A: Software / Low. HR and the Data Owner authorize named read-only access for up to 30 calendar days. Do not share account credentials.
+
+7.18 Q: I want to enroll my personal phone. What ticket is that?
+
+A: Hardware / Low. Include the model and OS, review the consent notice and use only approved work apps.
+
+7.19 Q: I deleted a managed file, but it is not blocking current work. Which priority?
+
+A: Software / Low. Provide the approved library path and last known good time for a scheduled restore.
+
+7.20 Q: My badge printer will not release a job and no alternative is available. What ticket?
+
+A: Hardware / Medium. Provide the printer label, submission time and whether the badge authenticated. Never use someone else's badge.
+
+7.21 Acceptance evidence
+
+The workforce coordinator compares timestamped identity events, functional tests, device custody and approval records before resolving the parent. Include a named owner for anything legitimately tracked in a linked record. For a department move, test the new application role and verify the old one is gone after any authorized overlap. For a joiner, ask whether a baseline task can actually be performed rather than counting account creations alone. Store only necessary personal details in the ordinary ticket and use secure fields for sensitive handoffs.
+
+8. Revision history and related policy cross-references
+
+1.0 | 2027-01-04 | Initial issue. Workforce IT Operations maintains this policy, validates cross-references when related limits change and reviews it by 2028-01-04.
+
+• NC-IT-001: IT Helpdesk SLA and Ticket Lifecycle Policy
+• NC-IT-002: Hardware Lifecycle and Replacement Policy
+• NC-IT-003: Software Licensing and Installation Policy
+• NC-IT-004: VPN and Remote Access Policy
+• NC-IT-005: Password, MFA and Account Access Policy
+• NC-IT-006: Data Backup, Recovery and Cloud Storage Policy
+• NC-IT-008: Email, Collaboration and Phishing Policy
+• NC-IT-010: BYOD and Mobile Device Security Policy

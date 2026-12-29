@@ -1,0 +1,237 @@
+=== PAGE 1 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-009 | Hardware | v1.0
+
+Printer, Scanner and Peripheral Support Policy
+
+Policy ID: NC-IT-009 | Version: 1.0
+Effective Date: 2027-01-04 | Next Review Date: 2028-01-04
+Owner: Endpoint and Asset Operations | Ticket Category: Hardware
+Applies To: Office print and scan equipment and assigned desk peripherals
+
+1. Purpose and scope
+
+This policy applies to office multifunction devices, managed print queues, assigned docks, displays, webcams and headsets. It distinguishes print or desk-hardware faults from shared network outages. The asset policy sets general entitlements; this policy defines how to install, use, diagnose and request replacements for those items.
+
+NexaCore Systems Pvt. Ltd. issued this fictional policy for knowledge-base testing. The ticket category for the main workflow is Hardware. If triage identifies a different failing service, L1 updates the category and records why, without changing the original receipt time. A cross-service event may require linked records with their own categories; it does not add a new option to the portal.
+
+2. Policy statements and rules
+
+2.1 Managed printer installation
+
+Printer, Scanner and Peripheral Support Policy | Hardware | Office print and scan equipment and assigned desk peripherals
+
+Use the Print Anywhere queue from the managed catalog. A job is released at an enrolled office printer with the user's registered company badge. Do not install a direct-IP queue to work around a badge or catalog problem. If a user changes site, check available enrolled devices instead of creating a second unapproved queue. Visitors coordinate through an authorized host rather than enrolling guest equipment.
+
+2.2 Badge release and job expiry
+
+Printer, Scanner and Peripheral Support Policy | Hardware | Office print and scan equipment and assigned desk peripherals
+
+Unreleased jobs expire after 8 elapsed hours and must be submitted again. Release at the printer you are standing beside and collect all pages before leaving. A colleague may not use your badge. If a job is sent in error, cancel it in the managed queue before release; if printed sensitive pages are missing, report possible exposure immediately.
+
+2.3 Default print settings
+
+Printer, Scanner and Peripheral Support Policy | Hardware | Office print and scan equipment and assigned desk peripherals
+
+Duplex and grayscale are the default for office print queues. Use simplex or color only for a business need that warrants the authorized per-job override. Check orientation and page range before printing, especially for a long document. Paper containing Confidential or Restricted information belongs in approved confidential disposal, not in a shared recycling tray.
+
+2.4 Paper and toner restocking
+
+Printer, Scanner and Peripheral Support Policy | Hardware | Office print and scan equipment and assigned desk peripherals
+
+Office Services aims to restock paper within 4 business hours and toner within 8 business hours of confirmed notice, subject to approved inventory. Report the device label and supply code rather than moving a cartridge from another machine. These are supply targets, not alterations to the helpdesk SLA. A working nearby printer makes ordinary replenishment a Low request.
+
+=== PAGE 2 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-009 | Hardware | v1.0
+
+2. Policy statements and rules (continued)
+
+2.5 Scan destinations and file size
+
+Printer, Scanner and Peripheral Support Policy | Hardware | Office print and scan equipment and assigned desk peripherals
+
+Managed scan-to-email sends to the authenticated user's company mailbox unless a separately approved internal workflow is configured. Each scan has an 18 MB raw attachment allowance and a 25 MB encoded message limit under NC-IT-008. Split a permitted scan into smaller batches or use an approved managed library. Do not enter an external email address at an office scanner.
+
+2.6 Dock and display support
+
+Printer, Scanner and Peripheral Support Policy | Hardware | Office print and scan equipment and assigned desk peripherals
+
+Use a catalog-approved dock, power adapter and certified cable for the laptop model. Test one display directly before assuming the laptop GPU is failing. Record the connector and resolutions if a second monitor is not detected. Endpoint Operations checks managed firmware rather than allowing a random driver update, and records which cable or socket was changed before closing a repeat issue.
+
+2.7 Webcam and headset replacements
+
+Printer, Scanner and Peripheral Support Policy | Hardware | Office print and scan equipment and assigned desk peripherals
+
+The standard kit includes one headset. An assigned webcam is issued only when the role needs it and the integrated camera is insufficient. Standard wear replacement is at most one headset and one assigned webcam per rolling 24 months without an exception. Confirmed warranty defects and approved accessibility needs do not count against that discretionary limit. Return the old item unless Asset Operations documents disposal.
+
+2.8 Hygiene and consumables
+
+Printer, Scanner and Peripheral Support Policy | Hardware | Office print and scan equipment and assigned desk peripherals
+
+Use approved wipes on shared equipment and do not spray liquid into ports or scanning surfaces. Route supplies to the designated stock point, labeled by device model. Do not leave used toner in common areas. Endpoint Operations records repeat feed errors with printer model, paper type and tray, so the team can separate incorrect paper or loading from a serviceable component fault.
+
+2.9 No badge job versus no network
+
+Printer, Scanner and Peripheral Support Policy | Hardware | Office print and scan equipment and assigned desk peripherals
+
+A user sends a page at 09:00 IST, then visits the printer at 17:15 IST and finds no held job. The 8-elapsed-hour holding period already ended at 17:00. Resubmit a non-sensitive test rather than installing a direct queue. If the new job appears on a different enrolled printer, record the two printer labels and check the original device. If none works and a critical shared service is blocked, report affected sites and let L1 assess whether there is a Network parent.
+
+=== PAGE 3 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-009 | Hardware | v1.0
+
+3. Step-by-step user and Helpdesk procedures
+
+3.1 Add and test the approved queue
+
+Printer, Scanner and Peripheral Support Policy | Hardware | Office print and scan equipment and assigned desk peripherals
+
+1. Connect to the approved office network.
+2. Install Print Anywhere through the software catalog.
+3. Send a non-sensitive test page and release it with your badge at an enrolled printer.
+4. If the job is visible elsewhere but not at this printer, report both printer labels, the job time and whether badge authentication succeeded.
+
+3.2 Resolve scanner-to-email issues
+
+Printer, Scanner and Peripheral Support Policy | Hardware | Office print and scan equipment and assigned desk peripherals
+
+1. Confirm badge authentication and the destination shows your corporate email.
+2. Try one non-sensitive test page and review size, quarantine and junk.
+3. If the scan succeeds but mail fails, include the device's result code and time.
+4. L2 checks device connectivity and mail routing together; the ticket is reassigned only after evidence identifies the failing service.
+
+3.3 Check dock, webcam and headset
+
+Printer, Scanner and Peripheral Support Policy | Hardware | Office print and scan equipment and assigned desk peripherals
+
+1. Save work and reseat the approved power and data cables.
+2. Test the display directly and select the expected audio or video device in one managed application.
+3. Test whether the same accessory fails at a known-good station when practical.
+4. Provide the laptop, dock and accessory model, tag and observed behavior. Do not open any equipment housing.
+
+3.4 Request a replacement or refill
+
+Printer, Scanner and Peripheral Support Policy | Hardware | Office print and scan equipment and assigned desk peripherals
+
+1. Select Hardware and identify the exact peripheral or printer label.
+2. Give the fault or supply code, issue date if known and current workaround.
+3. For equipment, note warranty or previous allocation and whether a nonstandard request needs approval.
+4. Verify the new item or restocked printer works, then give the agent the test result and old item return date if applicable.
+
+3.5 Ticket submission and evidence checklist
+
+Printer, Scanner and Peripheral Support Policy | Hardware | Office print and scan equipment and assigned desk peripherals
+
+Use the title format "Hardware: service or asset - symptom or requested action". In the description enter the start time in IST, affected location, people or devices, exact redacted error, reproducible steps, business impact, workaround and a safe callback. For requests, include the desired date, approvals and the specific item or entitlement. Link related records rather than duplicating the issue. Use the restricted upload path if L1 requests diagnostic material; never include passwords, tokens, recovery codes or private customer contents.
+
+3.6 Intake channels and reference codes
+
+Create the ticket at support.nexacore.example or email helpdesk@nexacore.example if the portal is inaccessible. For High incidents call +1 202-555-0142 immediately. A routine request is assigned an NC-REQ reference and an incident an NC-INC reference, each followed by six digits, such as NC-INC-000214. Quote that reference on follow-ups and distinguish the time the event started from the time you reported it. If critical services are unavailable, check status.nexacore.example from an approved alternate connection.
+
+=== PAGE 4 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-009 | Hardware | v1.0
+
+4. Priority classification, SLA and escalation
+
+Printer, Scanner and Peripheral Support Policy applies the following response and resolution targets to Hardware tickets for office print and scan equipment and assigned desk peripherals. L1 confirms priority using the affected scope, available workaround and evidence of security risk. Classify as follows:
+
+• Low: a routine toner refill, how-to question or planned peripheral replacement with a usable alternative. Response: 8 business hours. Resolution: 36 business hours.
+
+• Medium: one required print, scan, display or audio function is unavailable without a usable alternative and there is no security event. Response: 2 business hours. Resolution: 18 business hours.
+
+• High: suspected exposure of confidential print or scan contents, an unsafe device needing immediate containment, or a critical shared outage without an alternative. Response: 15 elapsed minutes. Resolution: 4 elapsed hours.
+
+4.1 Hours and clock rules
+
+Business hours are Monday-Friday, 09:00-18:00 IST, excluding company holidays. One business day equals 9 business hours. High runs 24x7; P1 is a major outage label and uses High, not a separate priority. Count from receipt; waiting for users, vendors, stock or approval does not pause the clock. A human acknowledgment that identifies ownership and the next action satisfies response; an automatic receipt does not.
+
+4.2 Escalation matrix and contacts
+
+L1 Service Desk (helpdesk@nexacore.example) owns initial triage. L2 is the assigned domain queue reached via l2@nexacore.example; it handles specialist diagnosis. L3 Engineering (l3@nexacore.example) owns code, infrastructure or vendor engineering actions. The IT Manager (itmanager@nexacore.example) owns breach and cross-team decisions. Security Operations (security@nexacore.example) handles security evidence and containment; use the 24x7 phone route for High rather than waiting for email.
+
+For High, L1 pages L2 at intake and pages Security Operations immediately when security is suspected. If still unresolved, page L3 at 30 elapsed minutes and the IT Manager at 2 elapsed hours. For Low and Medium, hand off to L2 by 50% of the resolution target, L3 by 75% and the IT Manager at breach if still unresolved. Escalate any response breach to the duty lead immediately. These are latest handoff times, not required waiting periods.
+
+4.3 Status transitions and closure
+
+Open means received and not yet being worked. In Progress means the assigned owner has begun triage or fulfillment; approval and vendor waits stay here. Resolved means verified restoration, an accepted stable workaround, fulfilled request or documented authorized denial. Closed means the requester accepted resolution or 3 business days (27 business hours) passed in Resolved without a recurrence report. Only these four statuses are used.
+
+For the same issue, reply while Resolved to return the ticket to In Progress. Accrued resolution time is retained and the resolution clock resumes; the time in Resolved is not counted. After Closed, start a linked Open ticket with fresh clocks and keep the prior decision unchanged. Record the final test, approval or delivery evidence before closure. Service-specific delivery and recovery targets do not replace these ticket SLAs.
+
+=== PAGE 5 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-009 | Hardware | v1.0
+
+Case example: Dock replacement acceptance
+
+A laptop shows video on a direct cable, but the same screen is blank through the assigned dock. Check the approved adapter and cable and record whether the dock still charges the device. If a known-good approved dock fixes the fault, validate external display, charging and sound before swapping equipment permanently. Preserve the faulty dock's tag or serial number for warranty handling. Record the replacement as a hardware action rather than making blanket firmware changes to unaffected devices.
+
+5. Exceptions and approval workflow
+
+The line manager and Asset Operations approve nonstandard equipment or early discretionary replacement. A department owner approves color or simplex printing for a defined business need; overrides are per job, not a blanket change. Accessibility and documented defects are reviewed separately from discretionary replacement limits, with approval attached to the Hardware ticket.
+
+For a Hardware exception under the Printer, Scanner and Peripheral Support Policy, submit a separate linked approval request. Enter the rule, business reason, affected scope, requested start and end, residual risk and the person who removes the exception. The policy owner records approvals before implementation, sets an expiry reminder and confirms revocation or renewal by the approved end. The standard rule applies while a decision is pending; approval does not change ticket SLA clocks.
+
+6. Non-compliance and security implications
+
+Do not remove covers, touch hot printer components, defeat badge release, or try arbitrary drivers. Suspected confidential printouts left in public or scans sent to the wrong recipient require immediate reporting and restricted evidence. Stop using damaged cables or equipment with smoke, overheating or exposed wiring. Do not attempt to troubleshoot live electrical faults.
+
+For suspected compromise, contain only as authorized and use the High on-call route. L1 documents what was observed, when and what protective action is already in place. Do not attach private evidence to bulk messages. The incident owner separates suspected facts from verified facts, uses restricted notes for evidence and records which team authorized restoration. Support staff should not infer a disciplinary outcome from a ticket.
+
+7. Frequently asked questions
+
+7.1 Q: Why did my badge job disappear overnight?
+
+A: Unreleased jobs expire after 8 elapsed hours. Resubmit from Print Anywhere and release it at an enrolled printer.
+
+7.2 Q: Can I get toner from the nearest office printer?
+
+A: No. Report the supply code and device label. The standard target is 8 business hours from confirmed notice, subject to stock.
+
+7.3 Q: How fast is a paper refill?
+
+A: The supply target is 4 business hours after confirmed notice. Use another enrolled device if one is available.
+
+7.4 Q: Can I use someone else's badge if mine is missing?
+
+A: No. Report the missing badge through the authorized route. Do not bypass the audit trail by borrowing another person's badge.
+
+=== PAGE 6 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-009 | Hardware | v1.0
+
+7. Frequently asked questions (continued)
+
+Printer, Scanner and Peripheral Support Policy | Hardware | Office print and scan equipment and assigned desk peripherals
+
+7.5 Q: Can the scanner send a document to a vendor?
+
+A: Not directly. Scan to the approved company destination and follow the external-sharing process under NC-IT-006.
+
+7.6 Q: Can I use my personal dock to check a failed monitor?
+
+A: Use an approved dock or connect the display directly with an approved cable. An unapproved dock can complicate diagnosis and damage equipment.
+
+7.7 Q: My headset failed after six months. Do I have to wait?
+
+A: No. Raise a Hardware ticket. A confirmed warranty defect is not counted against the rolling 24-month standard wear replacement limit.
+
+7.8 Q: Why is my output grayscale?
+
+A: Duplex and grayscale are the defaults. Request an authorized per-job color override if required for the business task.
+
+7.9 Q: Can I fix a jam myself?
+
+A: Follow only the printer's normal user-access instructions. If there is heat damage, resistance or an exposed moving part, stop and contact support.
+
+7.10 Q: Is a blank monitor a Network incident?
+
+A: Normally it is Hardware. A reachable screen with a network-dependent room client failure may instead be Network after checks under NC-IT-007.
+
+7.11 Evidence for service acceptance
+
+The supply coordinator stores toner by supported model and records the device label and confirmed notice time before measuring the 8-business-hour target. A machine reporting a full cartridge but producing faint pages may require diagnosis rather than restocking. Keep a non-sensitive sample only if policy permits and note the tray and paper type. Send the agent the diagnostic result and whether a nearby enrolled printer works. Never use customer material as a trial page or attach it to the ticket.
+
+8. Revision history and related policy cross-references
+
+1.0 | 2027-01-04 | Initial issue. Endpoint and Asset Operations maintains this policy, validates cross-references when related limits change and reviews it by 2028-01-04.
+
+• NC-IT-001: IT Helpdesk SLA and Ticket Lifecycle Policy
+• NC-IT-002: Hardware Lifecycle and Replacement Policy
+• NC-IT-007: Corporate Wi-Fi and Office Network Policy
+• NC-IT-008: Email, Collaboration and Phishing Policy

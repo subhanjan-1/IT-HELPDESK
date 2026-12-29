@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.models.chat_model import ChatRole
@@ -19,6 +21,23 @@ class ChatSource(BaseModel):
     document_id: int | str | None = None
     filename: str
     page: int | None = None
+
+
+class PendingTicketProposal(BaseModel):
+    title: str
+    description: str
+    category: Literal["Hardware", "Software", "Network", "Other"] = "Other"
+
+
+class TicketConfirmRequest(BaseModel):
+    title: str = Field(min_length=3, max_length=255)
+    description: str = Field(min_length=5, max_length=1000)
+    category: Literal["Hardware", "Software", "Network", "Other"]
+
+
+class TicketConfirmResponse(BaseModel):
+    ai_message: "ChatResponse"
+    ticket: dict
 
 
 class ChatResponse(BaseModel):
@@ -53,3 +72,4 @@ class ChatMessageResponse(BaseModel):
     user_message: ChatResponse
     ai_message: ChatResponse
     sources: list[ChatSource] = Field(default_factory=list)
+    pending_ticket: PendingTicketProposal | None = None

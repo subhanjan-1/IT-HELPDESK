@@ -1,0 +1,238 @@
+=== PAGE 1 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-011 | Network | v1.0
+
+Incident Management and Major Outage SOP
+
+Policy ID: NC-IT-011 | Version: 1.0
+Effective Date: 2027-01-04 | Next Review Date: 2028-01-04
+Owner: IT Service Reliability | Ticket Category: Network
+Applies To: Shared enterprise services, major outage responders and status communicators
+
+1. Purpose and scope
+
+This procedure governs declaration and coordination of major shared-service outages. The Network parent tracks cross-service recovery and communications even if linked issues begin in Software, Hardware or Other. A separate restricted security record governs sensitive evidence. P1 is an operational label, never a fourth portal priority.
+
+NexaCore Systems Pvt. Ltd. issued this fictional policy for knowledge-base testing. The ticket category for the main workflow is Network. If triage identifies a different failing service, L1 updates the category and records why, without changing the original receipt time. A cross-service event may require linked records with their own categories; it does not add a new option to the portal.
+
+2. Policy statements and rules
+
+2.1 Declaration triggers
+
+Incident Management and Major Outage SOP | Network | Shared enterprise services, major outage responders and status communicators
+
+L1 assesses a critical service if 10 or more independent users or 2 sites report matching failures within 15 minutes, or monitoring confirms a critical service is unavailable. Those thresholds trigger assessment, not automatic declaration. The duty lead can declare immediately for a single site or smaller critical business process when no safe workaround exists. One isolated user generally remains Medium.
+
+2.2 Create a High Network parent
+
+Incident Management and Major Outage SOP | Network | Shared enterprise services, major outage responders and status communicators
+
+The Incident Commander opens or designates the High Network parent and assigns the shorthand P1 after declaring. Parent intake uses the earliest known matching support intake or confirmed critical monitoring time, whichever is earlier. Preserve separate detection and declaration timestamps for reporting. A suspected security incident may be High without a P1 and requires Security Operations control of technical evidence.
+
+2.3 Bridge roles and attendance
+
+Incident Management and Major Outage SOP | Network | Shared enterprise services, major outage responders and status communicators
+
+Start the war-room bridge within 15 elapsed minutes of declaration. Name an Incident Commander, technical lead, communications lead and scribe; one person may fill two roles early, but the commander must allocate responsibilities explicitly. The bridge invitation lists the parent ID and affected service. Bring in L3 or the vendor for a defined diagnostic action, not merely to broaden attendance.
+
+2.4 Status cadence
+
+Incident Management and Major Outage SOP | Network | Shared enterprise services, major outage responders and status communicators
+
+Publish an initial status within 15 elapsed minutes of declaration, then updates every 30 elapsed minutes while active and every 60 elapsed minutes after stable mitigation during monitoring. A post still goes out if there is no change. Include the next expected update in IST. Send a restoration message when validation completes rather than waiting for the next cadence interval.
+
+=== PAGE 2 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-011 | Network | v1.0
+
+2. Policy statements and rules (continued)
+
+2.5 Workaround approval
+
+Incident Management and Major Outage SOP | Network | Shared enterprise services, major outage responders and status communicators
+
+Document the affected function, permitted users, instructions, security limitations and expiry of each workaround. The service owner validates that it restores the specific business process. A workaround that bypasses access controls, moves data to personal storage or cannot handle the workload is not accepted. Record where the workaround works and where it does not before sharing it with every reporter.
+
+2.6 Link and bulk update
+
+Incident Management and Major Outage SOP | Network | Shared enterprise services, major outage responders and status communicators
+
+Link matching reports to the parent without changing original receipt times or disclosing private details. Keep child categories aligned with their originally reported service unless triage identifies a different cause. Bulk-update impact and restoration notes only to children confirmed as related. Do not resolve an individual incident with a distinct remaining symptom just because the parent recovered.
+
+2.7 Restoration test and monitoring
+
+Incident Management and Major Outage SOP | Network | Shared enterprise services, major outage responders and status communicators
+
+Verify critical user journeys at affected sites or segments, check telemetry and monitor for 60 elapsed minutes after stable mitigation unless the Incident Commander records a justified alternative. A verified stable workaround may satisfy the ticket SLA before the longer engineering fix. Capture the time recovery became usable and the decision to move the recovered parent to Resolved. Publish the remaining limitations if any.
+
+2.8 RCA and corrective actions
+
+Incident Management and Major Outage SOP | Network | Shared enterprise services, major outage responders and status communicators
+
+Hold a post-incident review within 2 business days of restoration. Publish an approved root cause analysis within 5 business days of restoration, or document known facts and an unresolved cause with the next review date if analysis is incomplete. Give corrective actions a named owner and due date. Keep long-term work in linked records rather than reopening a restored parent solely to track it.
+
+2.9 Worked outage timeline
+
+Incident Management and Major Outage SOP | Network | Shared enterprise services, major outage responders and status communicators
+
+A critical site outage is declared at 09:00 IST after a matching intake at 08:55. Start the bridge and post the first status by 09:15, but the High ticket response is due at 09:10 based on intake. If the first status is posted at 09:10, the next active update is due at 09:40 unless recovery changes the cadence. Record distinct times for receipt, declaration and stable mitigation; merging them hides delays and makes the review unreliable.
+
+=== PAGE 3 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-011 | Network | v1.0
+
+3. Step-by-step user and Helpdesk procedures
+
+3.1 Assess reports and declare
+
+Incident Management and Major Outage SOP | Network | Shared enterprise services, major outage responders and status communicators
+
+1. Compare independent users, sites and timestamps with telemetry.
+2. Rule out a single endpoint or already approved maintenance.
+3. Contact the duty lead when thresholds or criticality warrant it.
+4. On declaration, identify the parent, start the bridge and assign a communicator. Call +1 202-555-0142 when a High incident is not already acknowledged.
+
+3.2 Populate status and bridge notes
+
+Incident Management and Major Outage SOP | Network | Shared enterprise services, major outage responders and status communicators
+
+1. Record the parent ticket, affected service, impact and known start time.
+2. List only verified facts and describe a safe workaround if available.
+3. Put detailed diagnostics in the restricted incident notes.
+4. Publish the next update time and make the scribe track it. If support tools are down, preserve the offline incident log and import it after restoration.
+
+3.3 Restore and validate
+
+Incident Management and Major Outage SOP | Network | Shared enterprise services, major outage responders and status communicators
+
+1. Technical lead proposes a change with a rollback and impact estimate.
+2. Incident Commander coordinates approvals and execution timing.
+3. Validate affected user journeys using independent tests and record stable mitigation.
+4. Publish monitoring and restoration messages on the applicable cadence, then resolve only verified matching children. If one service remains degraded, retain that scope visibly.
+
+3.4 Run an evidence-based review
+
+Incident Management and Major Outage SOP | Network | Shared enterprise services, major outage responders and status communicators
+
+1. Gather receipt, detection, declaration, mitigation, restoration and update timestamps.
+2. Compare the timeline with response, resolution and status obligations.
+3. Identify triggering factors, detection gaps and safeguards without attributing blame.
+4. Assign corrective actions and a review date, then link the approved RCA and any privacy-restricted records using role-appropriate access.
+
+3.5 Ticket submission and evidence checklist
+
+Incident Management and Major Outage SOP | Network | Shared enterprise services, major outage responders and status communicators
+
+Use the title format "Network: service or asset - symptom or requested action". In the description enter the start time in IST, affected location, people or devices, exact redacted error, reproducible steps, business impact, workaround and a safe callback. For requests, include the desired date, approvals and the specific item or entitlement. Link related records rather than duplicating the issue. Use the restricted upload path if L1 requests diagnostic material; never include passwords, tokens, recovery codes or private customer contents.
+
+3.6 Intake channels and reference codes
+
+Create the ticket at support.nexacore.example or email helpdesk@nexacore.example if the portal is inaccessible. For High incidents call +1 202-555-0142 immediately. A routine request is assigned an NC-REQ reference and an incident an NC-INC reference, each followed by six digits, such as NC-INC-000214. Quote that reference on follow-ups and distinguish the time the event started from the time you reported it. If critical services are unavailable, check status.nexacore.example from an approved alternate connection.
+
+=== PAGE 4 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-011 | Network | v1.0
+
+4. Priority classification, SLA and escalation
+
+Incident Management and Major Outage SOP applies the following response and resolution targets to Network tickets for shared enterprise services, major outage responders and status communicators. L1 confirms priority using the affected scope, available workaround and evidence of security risk. Classify as follows:
+
+• Low: a planned resilience exercise or documentation correction with no live disruption. Response: 8 business hours. Resolution: 36 business hours.
+
+• Medium: one user or a small localized group is blocked, with no critical shared outage or compromise evidence. Response: 2 business hours. Resolution: 18 business hours.
+
+• High: a declared P1 critical-service outage, widespread loss of connectivity without a safe workaround or suspected shared infrastructure compromise. Response: 15 elapsed minutes. Resolution: 4 elapsed hours.
+
+4.1 Hours and clock rules
+
+Business hours are Monday-Friday, 09:00-18:00 IST, excluding company holidays. One business day equals 9 business hours. High runs 24x7; P1 is a major outage label and uses High, not a separate priority. Count from receipt; waiting for users, vendors, stock or approval does not pause the clock. A human acknowledgment that identifies ownership and the next action satisfies response; an automatic receipt does not.
+
+4.2 Escalation matrix and contacts
+
+L1 Service Desk (helpdesk@nexacore.example) owns initial triage. L2 is the assigned domain queue reached via l2@nexacore.example; it handles specialist diagnosis. L3 Engineering (l3@nexacore.example) owns code, infrastructure or vendor engineering actions. The IT Manager (itmanager@nexacore.example) owns breach and cross-team decisions. Security Operations (security@nexacore.example) handles security evidence and containment; use the 24x7 phone route for High rather than waiting for email.
+
+For High, L1 pages L2 at intake and pages Security Operations immediately when security is suspected. If still unresolved, page L3 at 30 elapsed minutes and the IT Manager at 2 elapsed hours. For Low and Medium, hand off to L2 by 50% of the resolution target, L3 by 75% and the IT Manager at breach if still unresolved. Escalate any response breach to the duty lead immediately. These are latest handoff times, not required waiting periods.
+
+4.3 Status transitions and closure
+
+Open means received and not yet being worked. In Progress means the assigned owner has begun triage or fulfillment; approval and vendor waits stay here. Resolved means verified restoration, an accepted stable workaround, fulfilled request or documented authorized denial. Closed means the requester accepted resolution or 3 business days (27 business hours) passed in Resolved without a recurrence report. Only these four statuses are used.
+
+For the same issue, reply while Resolved to return the ticket to In Progress. Accrued resolution time is retained and the resolution clock resumes; the time in Resolved is not counted. After Closed, start a linked Open ticket with fresh clocks and keep the prior decision unchanged. Record the final test, approval or delivery evidence before closure. Service-specific delivery and recovery targets do not replace these ticket SLAs.
+
+=== PAGE 5 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-011 | Network | v1.0
+
+Case example: Validate a workaround's limits
+
+A cloud service becomes reachable through an approved secondary route for two offices, but the third site's controls still block it. Record the exact allowed user groups and affected tasks, keep the third site's scope active and avoid claiming complete restoration. Run an independent test at that site and collect its result before resolving linked tickets there. When publishing status, state that the workaround applies only to validated sites and give the next update time rather than advising employees to bypass controls.
+
+5. Exceptions and approval workflow
+
+The Incident Commander may designate a temporary communication lead or alternate bridge if standard tools are unavailable. Use the approved fallback channel and preserve the status timestamps and minutes. Sensitive security details may be withheld from broad updates, but the communicator still provides impact, safe guidance and the next update time. A cadence change requires IT Manager approval, recorded on the parent.
+
+For a Network exception under the Incident Management and Major Outage SOP, submit a separate linked approval request. Enter the rule, business reason, affected scope, requested start and end, residual risk and the person who removes the exception. The policy owner records approvals before implementation, sets an expiry reminder and confirms revocation or renewal by the approved end. The standard rule applies while a decision is pending; approval does not change ticket SLA clocks.
+
+6. Non-compliance and security implications
+
+Do not publish root-cause guesses, employee details, credentials or internal logs in broad status posts. Uncoordinated change attempts can hide evidence or prolong recovery. The Incident Commander approves restoration changes and rollback timing with the technical lead. Security Operations owns isolation and evidence handling during a suspected compromise.
+
+For suspected compromise, contain only as authorized and use the High on-call route. L1 documents what was observed, when and what protective action is already in place. Do not attach private evidence to bulk messages. The incident owner separates suspected facts from verified facts, uses restricted notes for evidence and records which team authorized restoration. Support staff should not infer a disciplinary outcome from a ticket.
+
+7. Frequently asked questions
+
+7.1 Q: Do 10 reports always mean P1?
+
+A: No. Matching reports from 10 independent users in 15 minutes trigger assessment. The duty lead declares based on criticality and available workarounds.
+
+7.2 Q: Do I log a P1 in the priority dropdown?
+
+A: No. Set priority to High. P1 is a declaration label on the Network parent.
+
+7.3 Q: What if only one site is affected?
+
+A: A single site can qualify when a critical process is blocked and no safe workaround exists. Share the location and verified business impact.
+
+7.4 Q: When is the first status due?
+
+A: Within 15 elapsed minutes of declaration. This is separate from the High ticket response SLA measured from intake.
+
+=== PAGE 6 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-011 | Network | v1.0
+
+7. Frequently asked questions (continued)
+
+Incident Management and Major Outage SOP | Network | Shared enterprise services, major outage responders and status communicators
+
+7.5 Q: How often will I hear an update?
+
+A: Every 30 elapsed minutes while active and every 60 elapsed minutes after stable mitigation during monitoring, plus a restoration message.
+
+7.6 Q: Can I post a suspected root cause on the status page?
+
+A: No. Post verified impact and next steps. Keep hypotheses in restricted bridge notes until verified and approved.
+
+7.7 Q: The parent is fixed but my login still fails. What should I do?
+
+A: Report the specific failing step and time on your linked record. L1 checks whether your symptom is a separate identity issue.
+
+7.8 Q: Does every High ticket open a war room?
+
+A: No. Confirmed major outages do. An individual security incident may be High and use a restricted Security Operations workflow instead.
+
+7.9 Q: When is the RCA due?
+
+A: The review is within 2 business days and the approved RCA within 5 business days of restoration, with a documented follow-up if cause remains unresolved.
+
+7.10 Q: Do linked tickets close immediately after a bulk update?
+
+A: No. Confirm the same service path and successful restoration first, then use the standard Resolved and Closed rules on each relevant item.
+
+7.11 Evidence for service acceptance
+
+Instead of recording improve monitoring, identify the failed alert, name the owning team and state how the alert will be tested. The review should explain whether business impact was detected independently of the affected service and how the bridge and status channels performed. Keep hypotheses distinct from confirmed evidence and record an open cause if the deadline arrives before validation. The approved action owner can link a separate change record with a due date without rewriting mitigation times or keeping a restored outage parent open indefinitely.
+
+8. Revision history and related policy cross-references
+
+1.0 | 2027-01-04 | Initial issue. IT Service Reliability maintains this policy, validates cross-references when related limits change and reviews it by 2028-01-04.
+
+• NC-IT-001: IT Helpdesk SLA and Ticket Lifecycle Policy
+• NC-IT-004: VPN and Remote Access Policy
+• NC-IT-006: Data Backup, Recovery and Cloud Storage Policy
+• NC-IT-007: Corporate Wi-Fi and Office Network Policy
+• NC-IT-008: Email, Collaboration and Phishing Policy

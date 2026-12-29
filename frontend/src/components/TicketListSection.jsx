@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const STATUS_OPTIONS = ['Open', 'In Progress', 'Resolved', 'Closed']
 const FILTER_OPTIONS = ['All', ...STATUS_OPTIONS]
+const PRIORITY_OPTIONS = ['All', 'High', 'Medium', 'Low']
+const CATEGORY_OPTIONS = ['All', 'Hardware', 'Software', 'Network', 'Other']
 
 const STATUS_STYLES = {
-  Open: 'border-[#1B3A63]/30 bg-white text-[#1B3A63]',
-  'In Progress': 'border-[#1B3A63] bg-[#1B3A63] text-white',
-  Resolved: 'border-[#0B1628] bg-[#0B1628] text-white',
-  Closed: 'border-[#64748B]/40 bg-[#F5F7FA] text-[#475D7A]',
+  Open: 'border-blue-300 bg-blue-50 text-blue-700',
+  'In Progress': 'border-amber-300 bg-amber-50 text-amber-800',
+  Resolved: 'border-emerald-300 bg-emerald-50 text-emerald-700',
+  Closed: 'border-slate-300 bg-slate-100 text-slate-700',
 }
 
 const PRIORITY_STYLES = {
@@ -43,56 +45,270 @@ function buildUserTicketNumberMap(tickets) {
   return numberMap
 }
 
+const PRIORITY_DOTS = {
+  High: 'bg-red-500',
+  Medium: 'bg-orange-500',
+  Low: 'bg-emerald-500',
+}
+
+const STATUS_DOTS = {
+  Open: 'bg-blue-500',
+  'In Progress': 'bg-amber-500',
+  Resolved: 'bg-emerald-500',
+  Closed: 'bg-slate-400',
+}
+
 export function TicketListSection({
   tickets,
   title = 'User Tickets',
   isAdmin = false,
   updatingId = null,
-  onUpdateStatus,
+  onEditStatus,
   onViewTicket,
 }) {
   const [statusFilter, setStatusFilter] = useState('All')
+  const [priorityFilter, setPriorityFilter] = useState('All')
+  const [categoryFilter, setCategoryFilter] = useState('All')
+  const [filterOpen, setFilterOpen] = useState(false)
+  const [activeFilterTab, setActiveFilterTab] = useState('status')
+  const filterRef = useRef(null)
   const userTicketNumbers = buildUserTicketNumberMap(tickets)
 
-  const filteredTickets =
-    statusFilter === 'All'
-      ? tickets
-      : tickets.filter((ticket) => ticket.status === statusFilter)
+  useEffect(() => {
+    if (!filterOpen) return
+    const handleClickOutside = (e) => {
+      if (filterRef.current && !filterRef.current.contains(e.target)) {
+        setFilterOpen(false)
+      }
+    }
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setFilterOpen(false)
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [filterOpen])
+
+  const activeFilters = [
+    statusFilter !== 'All' && { key: 'status', label: `Status: ${statusFilter}`, clear: () => setStatusFilter('All') },
+    priorityFilter !== 'All' && { key: 'priority', label: `Priority: ${priorityFilter}`, clear: () => setPriorityFilter('All') },
+    categoryFilter !== 'All' && { key: 'category', label: `Category: ${categoryFilter}`, clear: () => setCategoryFilter('All') },
+  ].filter(Boolean)
+
+  const hasActiveFilters = activeFilters.length > 0
+
+  const resetFilters = () => {
+    setStatusFilter('All')
+    setPriorityFilter('All')
+    setCategoryFilter('All')
+  }
+
+  const filterGroups = [
+    {
+      key: 'status',
+      label: 'Status',
+      value: statusFilter,
+      onChange: setStatusFilter,
+      options: FILTER_OPTIONS,
+      allLabel: 'All Statuses',
+      dots: STATUS_DOTS,
+    },
+    {
+      key: 'priority',
+      label: 'Priority',
+      value: priorityFilter,
+      onChange: setPriorityFilter,
+      options: PRIORITY_OPTIONS,
+      allLabel: 'All Priorities',
+      dots: PRIORITY_DOTS,
+    },
+    {
+      key: 'category',
+      label: 'Category',
+      value: categoryFilter,
+      onChange: setCategoryFilter,
+      options: CATEGORY_OPTIONS,
+      allLabel: 'All Categories',
+      dots: null,
+    },
+  ]
+
+  const currentGroup = filterGroups.find((g) => g.key === activeFilterTab) || filterGroups[0]
+
+  const filteredTickets = tickets.filter((ticket) => {
+    const matchesStatus = statusFilter === 'All' || ticket.status === statusFilter
+    const matchesPriority = priorityFilter === 'All' || ticket.priority === priorityFilter
+    const matchesCategory = categoryFilter === 'All' || ticket.category === categoryFilter
+    return matchesStatus && matchesPriority && matchesCategory
+  })
 
   return (
     <section className="rounded-2xl border border-[#E2E7EE] bg-white p-6 shadow-sm">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#0B1628]">{title}</h2>
-          <p className="text-xs text-[#475D7A]">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-lg font-semibold text-[#0B1628]">{title}</h2>
+            <span className="rounded-full border border-[#E2E7EE] bg-[#F8FAFC] px-2.5 py-0.5 text-[11px] font-semibold text-[#475D7A]">
+              {filteredTickets.length} / {tickets.length}
+            </span>
+          </div>
+          <p className="mt-0.5 text-xs text-[#475D7A]">
             Tickets submitted by users from the IT Helpdesk chat portal.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {FILTER_OPTIONS.map((option) => {
-            const active = statusFilter === option
-            return (
-              <button
-                key={option}
-                type="button"
-                onClick={() => setStatusFilter(option)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                  active
-                    ? 'bg-[#0B1628] text-white'
-                    : 'border border-[#E2E7EE] bg-white text-[#475D7A] hover:border-[#C5D4E8] hover:text-[#0B1628]'
-                }`}
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {activeFilters.map((chip) => (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={chip.clear}
+              className="inline-flex items-center gap-1 rounded-full border border-[#C5D4E8] bg-[#F1F5F9] px-2.5 py-1 text-[11px] font-semibold text-[#1B3A63] transition hover:bg-[#E2E8F0]"
+              title="Remove filter"
+            >
+              <span>{chip.label}</span>
+              <span aria-hidden="true" className="text-[10px] opacity-70">
+                ✕
+              </span>
+            </button>
+          ))}
+
+          <div className="relative" ref={filterRef}>
+            <button
+              type="button"
+              onClick={() => setFilterOpen((prev) => !prev)}
+              aria-expanded={filterOpen}
+              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                filterOpen || hasActiveFilters
+                  ? 'border-[#1B3A63] bg-[#0B1628] text-white shadow-xs'
+                  : 'border-[#CBD5E1] bg-white text-[#0B1628] hover:border-[#94A3B8] hover:bg-[#F8FAFC]'
+              }`}
+            >
+              <svg
+                className="h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                aria-hidden="true"
               >
-                {option}
-              </button>
-            )
-          })}
+                <path d="M3 5h18l-7 8v5l-4 2v-7L3 5Z" />
+              </svg>
+              <span>Filter</span>
+              {hasActiveFilters && (
+                <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-white/20 px-1 text-[10px] font-bold text-white">
+                  {activeFilters.length}
+                </span>
+              )}
+            </button>
+
+            {filterOpen && (
+              <div className="absolute right-0 z-30 mt-2 w-80 overflow-hidden rounded-2xl border border-[#CBD5E1] bg-white shadow-xl">
+                <div className="flex min-h-[210px]">
+                  <div className="w-32 shrink-0 border-r border-[#E2E7EE] bg-[#F8FAFC] p-1.5">
+                    {filterGroups.map((group) => {
+                      const isActive = activeFilterTab === group.key
+                      const hasValue = group.value !== 'All'
+                      return (
+                        <button
+                          key={group.key}
+                          type="button"
+                          onClick={() => setActiveFilterTab(group.key)}
+                          className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition ${
+                            isActive
+                              ? 'bg-white text-[#0B1628] shadow-xs ring-1 ring-[#E2E7EE]'
+                              : 'text-[#475D7A] hover:bg-white/60 hover:text-[#0B1628]'
+                          }`}
+                        >
+                          <span>{group.label}</span>
+                          {hasValue && (
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#1B3A63]" />
+                          )}
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  <div className="flex-1 p-2">
+                    <p className="mb-1.5 px-2 text-[10px] font-semibold tracking-wider text-[#94A3B8] uppercase">
+                      {currentGroup.label}
+                    </p>
+                    <div className="space-y-0.5">
+                      {currentGroup.options.map((option) => {
+                        const selected = currentGroup.value === option
+                        const dot = currentGroup.dots?.[option]
+                        return (
+                          <button
+                            key={option}
+                            type="button"
+                            onClick={() => currentGroup.onChange(option)}
+                            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition ${
+                              selected
+                                ? 'bg-[#0B1628]/5 font-semibold text-[#0B1628]'
+                                : 'text-[#475D7A] hover:bg-[#F8FAFC] hover:text-[#0B1628]'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2">
+                              {dot && <span className={`h-2 w-2 rounded-full ${dot}`} />}
+                              <span>{option === 'All' ? currentGroup.allLabel : option}</span>
+                            </span>
+                            {selected && (
+                              <svg
+                                className="h-3.5 w-3.5 text-[#1B3A63]"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.5"
+                                aria-hidden="true"
+                              >
+                                <path d="m5 12 5 5L20 7" />
+                              </svg>
+                            )}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-[#E2E7EE] bg-[#F8FAFC] px-3 py-2">
+                  <button
+                    type="button"
+                    disabled={!hasActiveFilters}
+                    onClick={resetFilters}
+                    className="text-xs font-medium text-[#475D7A] transition hover:text-[#0B1628] disabled:opacity-40"
+                  >
+                    Clear all
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFilterOpen(false)}
+                    className="rounded-lg bg-[#0B1628] px-3 py-1 text-xs font-semibold text-white transition hover:bg-[#1B3A63]"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       {filteredTickets.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#C5D4E8] px-6 py-10 text-center text-sm text-[#475D7A]">
-          No tickets found for this status.
+        <div className="rounded-xl border border-dashed border-[#C5D4E8] px-6 py-10 text-center">
+          <p className="text-sm text-[#475D7A]">No tickets match the selected filters.</p>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="mt-3 rounded-lg bg-[#0B1628] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1B3A63]"
+            >
+              Clear Filters
+            </button>
+          )}
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-[#E2E7EE]">
@@ -152,23 +368,26 @@ export function TicketListSection({
                       if (isAdmin) e.stopPropagation()
                     }}
                   >
-                    {isAdmin && onUpdateStatus ? (
-                      <select
-                        aria-label={`Update status for ticket #${ticket.ticket_id}`}
+                    {isAdmin && onEditStatus ? (
+                      <button
+                        type="button"
                         disabled={updatingId === ticket.ticket_id}
-                        value={ticket.status}
-                        onChange={(e) => onUpdateStatus(ticket.ticket_id, e.target.value)}
-                        className="rounded-lg border border-[#C5D4E8] bg-white px-2.5 py-1 text-xs font-medium text-[#0B1628] outline-none transition focus:border-[#1B3A63] disabled:opacity-60"
+                        onClick={() => onEditStatus(ticket)}
+                        aria-label={`Edit status for ticket #${ticket.ticket_id}`}
+                        title="Click to edit status and add notes"
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition hover:opacity-85 disabled:opacity-60 ${
+                          STATUS_STYLES[ticket.status] ||
+                          'border-[#E2E7EE] bg-[#F5F7FA] text-[#475D7A]'
+                        }`}
                       >
-                        {STATUS_OPTIONS.map((status) => (
-                          <option key={status} value={status}>
-                            {status}
-                          </option>
-                        ))}
-                      </select>
+                        <span>{ticket.status}</span>
+                        <span aria-hidden="true" className="text-[10px] opacity-75">
+                          ✎
+                        </span>
+                      </button>
                     ) : (
                       <span
-                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                           STATUS_STYLES[ticket.status] ||
                           'border-[#E2E7EE] bg-[#F5F7FA] text-[#475D7A]'
                         }`}
