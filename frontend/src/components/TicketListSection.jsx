@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-const STATUS_OPTIONS = ['Open', 'In Progress', 'Resolved', 'Closed']
+const STATUS_OPTIONS = ['Open', 'In Progress', 'Hold', 'Resolved', 'Closed']
 const FILTER_OPTIONS = ['All', ...STATUS_OPTIONS]
 const PRIORITY_OPTIONS = ['All', 'High', 'Medium', 'Low']
 const CATEGORY_OPTIONS = ['All', 'Hardware', 'Software', 'Network', 'Other']
@@ -8,6 +8,7 @@ const CATEGORY_OPTIONS = ['All', 'Hardware', 'Software', 'Network', 'Other']
 const STATUS_STYLES = {
   Open: 'border-blue-300 bg-blue-50 text-blue-700',
   'In Progress': 'border-amber-300 bg-amber-50 text-amber-800',
+  Hold: 'border-purple-300 bg-purple-50 text-purple-700',
   Resolved: 'border-emerald-300 bg-emerald-50 text-emerald-700',
   Closed: 'border-slate-300 bg-slate-100 text-slate-700',
 }
@@ -54,6 +55,7 @@ const PRIORITY_DOTS = {
 const STATUS_DOTS = {
   Open: 'bg-blue-500',
   'In Progress': 'bg-amber-500',
+  Hold: 'bg-purple-500',
   Resolved: 'bg-emerald-500',
   Closed: 'bg-slate-400',
 }
@@ -329,6 +331,9 @@ export function TicketListSection({
                 const displayNumber = isAdmin
                   ? ticket.ticket_id
                   : (userTicketNumbers.get(ticket.ticket_id) ?? ticket.ticket_id)
+                const cleanSummary = String(ticket.description || '')
+                  .split(/\n\n\[(Admin Hold|User Reply|Image)\]:\s*/)[0]
+                  ?.trim()
                 return (
                 <tr
                   key={ticket.ticket_id}
@@ -344,8 +349,8 @@ export function TicketListSection({
                     <p className="truncate font-medium text-[#0B1628]" title={ticket.title}>
                       {ticket.title}
                     </p>
-                    <p className="truncate text-xs text-[#64748B]" title={ticket.description}>
-                      {ticket.description}
+                    <p className="truncate text-xs text-[#64748B]" title={cleanSummary}>
+                      {cleanSummary}
                     </p>
                   </td>
                   <td className="px-4 py-3 text-xs text-[#475D7A]">{ticket.category}</td>

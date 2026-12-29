@@ -495,6 +495,8 @@ def confirm_ticket(
                 "description": data.description.strip(),
                 "category": data.category,
                 "user_id": current_user.id,
+                "image_url": data.image_url.strip() if data.image_url else None,
+                "image_urls": data.image_urls,
             }
         )
 

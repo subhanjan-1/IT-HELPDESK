@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from '../utils/ticketImages'
 
 const CATEGORIES = ['Hardware', 'Software', 'Network', 'Other']
 
@@ -8,7 +9,40 @@ export function InlineTicketCard({ proposal, onSend, onCancel, submitting = fals
     CATEGORIES.includes(proposal?.category) ? proposal.category : 'Other'
   )
   const [description, setDescription] = useState(proposal?.description || '')
+  const [images, setImages] = useState([])
   const [error, setError] = useState('')
+
+  const handleImageChange = (e) => {
+    const selected = Array.from(e.target.files || [])
+    e.target.value = ''
+    if (selected.length === 0) return
+
+    const valid = []
+    for (const file of selected) {
+      if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+        setError('Only PNG, JPEG, and WEBP images are supported.')
+        continue
+      }
+      if (file.size > MAX_IMAGE_BYTES) {
+        setError(`"${file.name}" exceeds 1 MB and was skipped.`)
+        continue
+      }
+      valid.push({ file, preview: URL.createObjectURL(file) })
+    }
+
+    if (valid.length > 0) {
+      if (valid.length === selected.length) setError('')
+      setImages((prev) => [...prev, ...valid])
+    }
+  }
+
+  const removeImage = (index) => {
+    setImages((prev) => {
+      const target = prev[index]
+      if (target) URL.revokeObjectURL(target.preview)
+      return prev.filter((_, idx) => idx !== index)
+    })
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -30,6 +64,7 @@ export function InlineTicketCard({ proposal, onSend, onCancel, submitting = fals
         title: trimmedTitle,
         category,
         description: trimmedDescription,
+        imageFiles: images.map((item) => item.file),
       })
     } catch (err) {
       setError(err.message || 'Failed to create ticket.')
@@ -106,6 +141,60 @@ export function InlineTicketCard({ proposal, onSend, onCancel, submitting = fals
               onChange={(e) => setDescription(e.target.value)}
               className="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1.5 text-xs text-[#0B1628] outline-none transition focus:border-[#1B3A63] focus:bg-white disabled:opacity-60"
             />
+          </div>
+
+          <div>
+            <div className="mb-1 flex items-center justify-between">
+              <span className="text-[11px] font-semibold text-[#334155]">
+                Reference Images <span className="font-normal text-[#64748B]">(optional, max 1 MB each)</span>
+              </span>
+              {images.length > 0 && (
+                <span className="text-[10.5px] font-medium text-[#1B3A63]">
+                  {images.length} selected
+                </span>
+              )}
+            </div>
+            {images.length > 0 && (
+              <div className="mb-2 flex flex-wrap gap-1.5">
+                {images.map((item, idx) => (
+                  <div
+                    key={`${item.file.name}-${idx}`}
+                    className="relative overflow-hidden rounded-lg border border-[#CBD5E1] bg-[#F8FAFC]"
+                  >
+                    <img
+                      src={item.preview}
+                      alt={item.file.name}
+                      className="h-12 w-12 object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeImage(idx)}
+                      disabled={submitting}
+                      aria-label={`Remove ${item.file.name}`}
+                      className="absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#0B1628]/80 text-[9px] text-white hover:bg-red-600"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 text-[11px] font-medium text-[#475D7A] transition hover:border-[#1B3A63] hover:bg-[#F1F5F9] hover:text-[#0B1628]">
+              <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="3" y="3" width="18" height="18" rx="3" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="m21 15-5-5L5 21" />
+              </svg>
+              <span>{images.length > 0 ? 'Add more images (≤ 1 MB each)' : 'Attach PNG, JPEG, or WEBP (≤ 1 MB each)'}</span>
+              <input
+                type="file"
+                multiple
+                accept="image/png,image/jpeg,image/webp"
+                disabled={submitting}
+                onChange={handleImageChange}
+                className="hidden"
+              />
+            </label>
           </div>
 
           <div className="flex items-center justify-between gap-2 pt-0.5">

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from '../utils/ticketImages'
 
 const CATEGORIES = ['Hardware', 'Software', 'Network', 'Other']
 const PRIORITIES = ['Low', 'Medium', 'High']
@@ -18,6 +19,7 @@ export function CreateTicketModal({
   const [category, setCategory] = useState(CATEGORIES[0])
   const [priority, setPriority] = useState('Medium')
   const [description, setDescription] = useState('')
+  const [images, setImages] = useState([])
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -30,10 +32,53 @@ export function CreateTicketModal({
       PRIORITIES.includes(initialValues?.priority) ? initialValues.priority : 'Medium'
     )
     setDescription(initialValues?.description || '')
+    setImages((prev) => {
+      prev.forEach((item) => URL.revokeObjectURL(item.preview))
+      return []
+    })
     setError('')
   }, [isOpen, initialValues])
 
   if (!isOpen) return null
+
+  const handleImageChange = (e) => {
+    const selected = Array.from(e.target.files || [])
+    e.target.value = ''
+    if (selected.length === 0) return
+
+    const valid = []
+    for (const file of selected) {
+      if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+        setError('Only PNG, JPEG, and WEBP images are supported.')
+        continue
+      }
+      if (file.size > MAX_IMAGE_BYTES) {
+        setError(`"${file.name}" exceeds 1 MB and was skipped.`)
+        continue
+      }
+      valid.push({ file, preview: URL.createObjectURL(file) })
+    }
+
+    if (valid.length > 0) {
+      if (valid.length === selected.length) setError('')
+      setImages((prev) => [...prev, ...valid])
+    }
+  }
+
+  const removeImage = (index) => {
+    setImages((prev) => {
+      const target = prev[index]
+      if (target) URL.revokeObjectURL(target.preview)
+      return prev.filter((_, idx) => idx !== index)
+    })
+  }
+
+  const clearImages = () => {
+    setImages((prev) => {
+      prev.forEach((item) => URL.revokeObjectURL(item.preview))
+      return []
+    })
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -56,11 +101,13 @@ export function CreateTicketModal({
         category,
         priority,
         description: trimmedDescription,
+        imageFiles: images.map((item) => item.file),
       })
       setTitle('')
       setCategory(CATEGORIES[0])
       setPriority('Medium')
       setDescription('')
+      clearImages()
       setError('')
       onClose()
     } catch (err) {
@@ -183,6 +230,69 @@ export function CreateTicketModal({
               placeholder="Share details, error messages, or steps already tried"
               className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-2 text-sm text-[#0B1628] outline-none transition focus:border-[#1B3A63] disabled:opacity-60"
             />
+          </div>
+
+          <div>
+            <div className="mb-1 flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#0B1628]">
+                Reference Images <span className="font-normal text-[#64748B]">(optional, max 1 MB each)</span>
+              </span>
+              {images.length > 0 && (
+                <span className="text-[11px] font-medium text-[#1B3A63]">
+                  {images.length} selected
+                </span>
+              )}
+            </div>
+
+            {images.length > 0 && (
+              <div className="mb-2 space-y-1.5 max-h-32 overflow-y-auto pr-0.5">
+                {images.map((item, idx) => (
+                  <div
+                    key={`${item.file.name}-${idx}`}
+                    className="flex items-center gap-2.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-1.5"
+                  >
+                    <img
+                      src={item.preview}
+                      alt={item.file.name}
+                      className="h-10 w-10 rounded-lg border border-[#E2E7EE] object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-medium text-[#0B1628]">
+                        {item.file.name}
+                      </p>
+                      <p className="text-[10.5px] text-[#64748B]">
+                        {(item.file.size / 1024).toFixed(0)} KB
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeImage(idx)}
+                      disabled={submitting}
+                      className="rounded-lg px-2 py-1 text-xs font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs font-medium text-[#475D7A] transition hover:border-[#1B3A63] hover:bg-[#F1F5F9] hover:text-[#0B1628]">
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="3" y="3" width="18" height="18" rx="3" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="m21 15-5-5L5 21" />
+              </svg>
+              <span>{images.length > 0 ? 'Add more images (≤ 1 MB each)' : 'Attach PNG, JPEG, or WEBP (≤ 1 MB each)'}</span>
+              <input
+                type="file"
+                multiple
+                accept="image/png,image/jpeg,image/webp"
+                disabled={submitting}
+                onChange={handleImageChange}
+                className="hidden"
+              />
+            </label>
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-2">

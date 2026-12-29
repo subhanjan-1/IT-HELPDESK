@@ -6,6 +6,7 @@ import { ChatSidebar } from '../components/ChatSidebar'
 import { CreateTicketModal } from '../components/CreateTicketModal'
 import { InlineTicketCard } from '../components/InlineTicketCard'
 import { useAuth } from '../context/AuthContext'
+import { uploadTicketImages } from '../utils/ticketImages'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8081').replace(
   /\/+$/,
@@ -388,6 +389,8 @@ export function HomePage() {
         sessionId = created.id
       }
 
+      const image_urls = await uploadTicketImages(API_BASE_URL, token, payload.imageFiles || [])
+
       const res = await fetch(`${API_BASE_URL}/chat/sessions/${sessionId}/confirm-ticket`, {
         method: 'POST',
         headers: {
@@ -398,6 +401,7 @@ export function HomePage() {
           title: payload.title,
           description: payload.description,
           category: payload.category,
+          ...(image_urls.length > 0 ? { image_urls } : {}),
         }),
       })
       const body = await res.json().catch(() => ({}))
