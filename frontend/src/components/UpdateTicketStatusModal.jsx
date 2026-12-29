@@ -81,7 +81,7 @@ export function UpdateTicketStatusModal({ ticket, onClose, onSave, submitting = 
           </button>
         </div>
 
-        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#E2E7EE] bg-[#F5F7FA] px-3 py-2 text-xs text-[#475D7A]">
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-[#E2E7EE] bg-[#F5F7FA] px-3 py-2 text-xs text-[#475D7A]">
           <span>
             <strong className="text-[#0B1628]">Category:</strong> {ticket.category}
           </span>
@@ -93,6 +93,15 @@ export function UpdateTicketStatusModal({ ticket, onClose, onSave, submitting = 
           <span>
             <strong className="text-[#0B1628]">By:</strong> {ticket.created_by_username}
           </span>
+        </div>
+
+        <div className="mb-4 rounded-xl border border-[#E2E7EE] bg-[#F8FAFC] px-3 py-2.5">
+          <p className="mb-1 text-[10px] font-semibold tracking-wider text-[#64748B] uppercase">
+            Issue Description
+          </p>
+          <p className="max-h-28 overflow-y-auto whitespace-pre-wrap text-xs leading-relaxed text-[#1E293B]">
+            {ticket.description || 'No description provided.'}
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
