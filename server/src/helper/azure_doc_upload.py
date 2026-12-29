@@ -1,4 +1,5 @@
 from pathlib import Path
+from uuid import uuid4
 
 from azure.storage.blob import ContentSettings
 from fastapi import UploadFile
@@ -9,7 +10,7 @@ from src.config.azure_blob_config import container_client
 def upload_document(file: UploadFile) -> dict:
     """Upload an uploaded document to the configured Azure Blob container."""
     original_filename = Path(file.filename or "upload").name
-    blob_name = original_filename
+    blob_name = f"{uuid4().hex}{Path(original_filename).suffix}"
     content_type = file.content_type or "application/octet-stream"
 
     stream = file.file
