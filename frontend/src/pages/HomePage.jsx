@@ -31,55 +31,45 @@ function mapBackendChat(chat) {
     sender: chat.role === 'user' ? 'user' : 'assistant',
     text: chat.chat_content,
     sources: Array.isArray(chat.sources) ? chat.sources : [],
+    ticket_offered: Boolean(chat.ticket_offered),
     timestamp: '',
   }
 }
 
-const TICKET_REQUEST_PATTERN = /\b(create|raise|open|submit|log|file|make)\s+(a\s+|an\s+|me\s+a\s+)?(support\s+)?ticket\b/i
+const DRAFT_STORAGE_PREFIX = 'resolveiq_draft_'
 
-function guessCategory(text) {
-  const lower = text.toLowerCase()
-  if (/\b(wi-?fi|vpn|network|internet|lan|dns|ethernet|connection|proxy)\b/.test(lower)) {
-    return 'Network'
+function loadStoredDraft(sessionId) {
+  if (!sessionId) return null
+  try {
+    const raw = sessionStorage.getItem(`${DRAFT_STORAGE_PREFIX}${sessionId}`)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (parsed && typeof parsed.title === 'string' && typeof parsed.description === 'string') {
+      return { ...parsed, sessionId }
+    }
+  } catch {
+    return null
   }
-  if (/\b(laptop|desktop|printer|scanner|mouse|keyboard|monitor|screen|battery|headset|dock|hardware)\b/.test(lower)) {
-    return 'Hardware'
-  }
-  if (/\b(software|install|app|outlook|email|teams|excel|office|license|password|login|sso|mfa|update|error|bug)\b/.test(lower)) {
-    return 'Software'
-  }
-  return 'Other'
+  return null
 }
 
-function buildTicketPrefill(messages, latestText = '') {
-  const userMessages = (messages || [])
-    .filter((m) => m.sender === 'user' && m.text?.trim())
-    .map((m) => m.text.trim())
-
-  const meaningful = userMessages.filter((t) => !TICKET_REQUEST_PATTERN.test(t))
-  const cleanedLatest = latestText
-    .replace(TICKET_REQUEST_PATTERN, '')
-    .replace(/\b(for|about|regarding|please|can you|could you|i need to|want to)\b/gi, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-
-  const lastIssue =
-    cleanedLatest.length >= 3
-      ? cleanedLatest
-      : meaningful[meaningful.length - 1] || userMessages[userMessages.length - 1] || ''
-
-  const combinedText = [lastIssue, ...meaningful.slice(-2)].filter(Boolean).join(' ')
-  const uniqueDescriptionLines = [...new Set(meaningful.slice(-3))]
-  const description =
-    cleanedLatest.length >= 5
-      ? cleanedLatest
-      : uniqueDescriptionLines.join('\n') || lastIssue
-
-  return {
-    title: lastIssue.slice(0, 100),
-    description: description.slice(0, 1000),
-    category: guessCategory(combinedText || lastIssue),
-    priority: 'Medium',
+function saveStoredDraft(sessionId, draft) {
+  if (!sessionId) return
+  try {
+    if (draft) {
+      sessionStorage.setItem(
+        `${DRAFT_STORAGE_PREFIX}${sessionId}`,
+        JSON.stringify({
+          title: draft.title,
+          description: draft.description,
+          category: draft.category,
+        })
+      )
+    } else {
+      sessionStorage.removeItem(`${DRAFT_STORAGE_PREFIX}${sessionId}`)
+    }
+  } catch {
+    // Ignore storage quota errors
   }
 }
 
@@ -94,6 +84,7 @@ export function HomePage() {
   const [ticketInitialValues, setTicketInitialValues] = useState(null)
   const [submittingTicket, setSubmittingTicket] = useState(false)
   const [pendingTicket, setPendingTicket] = useState(null)
+  const [draftVersion, setDraftVersion] = useState(0)
   const [toast, setToast] = useState(null)
   const toastTimerRef = useRef(null)
   const bottomRef = useRef(null)
@@ -165,6 +156,7 @@ export function HomePage() {
         setConversations(list)
         if (list.length > 0) {
           setActiveId(list[0].id)
+          setPendingTicket(loadStoredDraft(list[0].id))
           loadSessionMessages(list[0].id)
         }
       } catch (err) {
@@ -201,7 +193,7 @@ export function HomePage() {
 
   const handleSelectConversation = (sessionId) => {
     setActiveId(sessionId)
-    setPendingTicket(null)
+    setPendingTicket(loadStoredDraft(sessionId))
     const target = conversations.find((chat) => chat.id === sessionId)
     if (target && !target.loaded) {
       loadSessionMessages(sessionId)
@@ -233,6 +225,7 @@ export function HomePage() {
 
       if (pendingTicket?.sessionId === sessionId) {
         setPendingTicket(null)
+        saveStoredDraft(sessionId, null)
       }
 
       if (activeId === sessionId) {
@@ -251,20 +244,17 @@ export function HomePage() {
     }
   }
 
-  const showInlineTicketCard = (latestText = '', proposal = null) => {
-    const prefill = proposal
-      ? {
-          title: proposal.title || '',
-          description: proposal.description || '',
-          category: proposal.category || 'Other',
-        }
-      : buildTicketPrefill(activeChat?.messages || [], latestText)
-    setPendingTicket({ ...prefill, sessionId: activeId })
+  const handleDraftChange = (updatedDraft) => {
+    if (!activeId) return
+    const next = { ...updatedDraft, sessionId: activeId }
+    setPendingTicket(next)
+    saveStoredDraft(activeId, next)
   }
 
   const handleSend = async (text) => {
     if (sending) return
-    setPendingTicket(null)
+    const activeDraft =
+      pendingTicket && pendingTicket.sessionId === activeId ? pendingTicket : null
     setSending(true)
 
     let sessionId = activeId
@@ -306,6 +296,16 @@ export function HomePage() {
 
       const formData = new FormData()
       formData.append('chat_content', text)
+      if (activeDraft) {
+        formData.append(
+          'current_draft',
+          JSON.stringify({
+            title: activeDraft.title,
+            description: activeDraft.description,
+            category: activeDraft.category,
+          })
+        )
+      }
 
       const controller = new AbortController()
       const timeoutId = setTimeout(() => controller.abort(), 45000)
@@ -336,6 +336,7 @@ export function HomePage() {
       const savedUserMessage = mapBackendChat(body.user_message)
       const aiMessage = {
         ...mapBackendChat(body.ai_message),
+        ticket_offered: Boolean(body.ticket_offered),
         sources: Array.isArray(body.sources)
           ? body.sources
           : Array.isArray(body.ai_message?.sources)
@@ -355,11 +356,23 @@ export function HomePage() {
         })
       )
 
-      if (aiMessage.text.includes('Your support ticket has been created successfully!')) {
+      if (body.draft_action === 'submit' && body.ticket) {
         setPendingTicket(null)
-        showToast('Support ticket created via ResolveIQ.', 'success')
+        saveStoredDraft(sessionId, null)
+        showToast(
+          body.ticket.ticket_id
+            ? `Ticket #${body.ticket.ticket_id} created — visible in My Tickets.`
+            : 'Ticket created — visible in My Tickets.',
+          'success'
+        )
+      } else if (body.draft_action === 'cancel') {
+        setPendingTicket(null)
+        saveStoredDraft(sessionId, null)
       } else if (body.pending_ticket) {
-        setPendingTicket({ ...body.pending_ticket, sessionId })
+        const nextDraft = { ...body.pending_ticket, sessionId }
+        setPendingTicket(nextDraft)
+        setDraftVersion((v) => v + 1)
+        saveStoredDraft(sessionId, nextDraft)
       }
     } catch (err) {
       if (sessionId) {
@@ -426,6 +439,7 @@ export function HomePage() {
 
       const createdId = body?.ticket?.ticket_id
       setPendingTicket(null)
+      saveStoredDraft(sessionId, null)
       showToast(
         createdId
           ? `Ticket #${createdId} created — visible in My Tickets.`
@@ -469,16 +483,20 @@ export function HomePage() {
                     key={message.id}
                     message={message}
                     isLatest={index === displayedMessages.length - 1}
-                    onCreateTicket={() => showInlineTicketCard()}
+                    onCreateTicket={() => handleSend('Yes, please create a support ticket.')}
                   />
                 ))
               )}
               {pendingTicket && pendingTicket.sessionId === activeId && (
                 <InlineTicketCard
-                  key={`${pendingTicket.sessionId}-${pendingTicket.title}`}
+                  key={`${pendingTicket.sessionId}-${draftVersion}`}
                   proposal={pendingTicket}
                   onSend={handleCreateTicket}
-                  onCancel={() => setPendingTicket(null)}
+                  onChange={handleDraftChange}
+                  onCancel={() => {
+                    setPendingTicket(null)
+                    saveStoredDraft(activeId, null)
+                  }}
                   submitting={submittingTicket}
                 />
               )}

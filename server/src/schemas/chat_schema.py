@@ -75,3 +75,6 @@ class ChatMessageResponse(BaseModel):
     ai_message: ChatResponse
     sources: list[ChatSource] = Field(default_factory=list)
     pending_ticket: PendingTicketProposal | None = None
+    ticket_offered: bool = False
+    draft_action: Literal["none", "create", "update", "cancel", "submit"] = "none"
+    ticket: dict | None = None
