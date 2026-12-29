@@ -1,0 +1,237 @@
+=== PAGE 1 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-007 | Network | v1.0
+
+Corporate Wi-Fi and Office Network Policy
+
+Policy ID: NC-IT-007 | Version: 1.0
+Effective Date: 2027-01-04 | Next Review Date: 2028-01-04
+Owner: Network Operations | Ticket Category: Network
+Applies To: Office wireless networks, wired desk ports and room connectivity
+
+1. Purpose and scope
+
+This policy governs access to NexaCore office networks, including managed wired ports, corporate wireless, internet-only guest wireless and room-system network segments. A functioning Wi-Fi radio does not establish permission to reach internal resources. Facilities owns physical port labels; Network Operations owns configuration changes and secure access.
+
+NexaCore Systems Pvt. Ltd. issued this fictional policy for knowledge-base testing. The ticket category for the main workflow is Network. If triage identifies a different failing service, L1 updates the category and records why, without changing the original receipt time. A cross-service event may require linked records with their own categories; it does not add a new option to the portal.
+
+2. Policy statements and rules
+
+2.1 Corporate wireless
+
+Corporate Wi-Fi and Office Network Policy | Network | Office wireless networks, wired desk ports and room connectivity
+
+NexaCore-Corp is for company-managed devices with a centrally issued EAP-TLS certificate and 802.1X authentication. The managed profile verifies the authentication server; manually joining an identically named network is not supported. Company-managed room appliances use a separate approved segment. Personal phones enrolled for work apps still use NexaCore-Guest or cellular, not NexaCore-Corp.
+
+2.2 Guest access duration and traffic
+
+Corporate Wi-Fi and Office Network Policy | Network | Office wireless networks, wired desk ports and room connectivity
+
+NexaCore-Guest is internet-only and prevents direct client-to-client traffic. A host sponsors a guest pass valid for at most 24 elapsed hours; a new pass needs a sponsor. The cap is 10 Mbps downstream and 3 Mbps upstream per connected device. Guest traffic cannot reach corporate print queues, internal applications or private office addresses without a separately authorized mechanism.
+
+2.3 Streaming and congestion
+
+Corporate Wi-Fi and Office Network Policy | Network | Office wireless networks, wired desk ports and room connectivity
+
+Managed corporate streaming unrelated to work is rate-limited to 2 Mbps per endpoint during business hours. Approved conferencing and training traffic uses standard managed prioritization, not guaranteed bandwidth. Do not move internal work to Guest simply to avoid a throttle. When reporting slowness, note the affected application and whether approved conferencing or only entertainment traffic was affected.
+
+2.4 Certificate and profile maintenance
+
+Corporate Wi-Fi and Office Network Policy | Network | Office wireless networks, wired desk ports and room connectivity
+
+Endpoint enrollment normally supplies the wireless profile before handover. The enrollment service attempts renewal beginning 30 calendar days before certificate expiry. If the certificate is missing, use an approved wired or remote enrollment path arranged by support. Never import a public certificate from a portal warning or another employee's device; the certificate must bind to the correct managed endpoint.
+
+=== PAGE 2 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-007 | Network | v1.0
+
+2. Policy statements and rules (continued)
+
+2.5 LAN activation and static addressing
+
+Corporate Wi-Fi and Office Network Policy | Network | Office wireless networks, wired desk ports and room connectivity
+
+Most workstations use DHCP. A desk activation request must identify building, floor, desk and jack label; standard activation targets 2 business days after approved assignment. Static IP requests need the device owner, purpose, asset tag, MAC address through the secure field and whether name registration is needed. Network Operations selects the address and records it; users do not configure a guessed address.
+
+2.6 DNS and proxy requirements
+
+Corporate Wi-Fi and Office Network Policy | Network | Office wireless networks, wired desk ports and room connectivity
+
+Corporate resolution and web access use the centrally managed DNS and proxy settings. Do not switch to public DNS or disable the managed proxy to test an internal site. If a short name fails, test its approved full internal name and compare internal and public destinations. Record the failing hostname and proxy error without copying cookies, tokens or full URLs containing business data.
+
+2.7 Room network versus room hardware
+
+Corporate Wi-Fi and Office Network Policy | Network | Office wireless networks, wired desk ports and room connectivity
+
+If only one meeting room fails, check whether the room controller can join a test meeting and whether the wired connection reports link. A blank display with working room audio commonly routes to Hardware; a room appliance unable to reach its service routes to Network after link checks. Record the room ID and whether another room can host the meeting before assigning priority.
+
+2.8 Changes and safe testing
+
+Corporate Wi-Fi and Office Network Policy | Network | Office wireless networks, wired desk ports and room connectivity
+
+Network Operations schedules access point, switch and proxy changes with an owner, rollback plan and validation window. Technicians check a managed test client on each affected segment. A successful Guest test cannot validate Corp certificate access. Report test outcomes separately for both networks and include switchport or access point identifiers only in the restricted technician notes.
+
+2.9 One desk versus one floor
+
+Corporate Wi-Fi and Office Network Policy | Network | Office wireless networks, wired desk ports and room connectivity
+
+A laptop at one desk has no wired link, but the same device works on NexaCore-Corp. That evidence points toward the jack or cable and the alternate route may make the request Low if it fully restores work. If independent users across the floor report simultaneous wired and wireless failures and a critical process cannot continue, call the High route. Give the location and timing, not a guess that the switch failed. Network Operations decides whether to declare a P1 and opens the shared parent.
+
+=== PAGE 3 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-007 | Network | v1.0
+
+3. Step-by-step user and Helpdesk procedures
+
+3.1 Connect a managed workstation
+
+Corporate Wi-Fi and Office Network Policy | Network | Office wireless networks, wired desk ports and room connectivity
+
+1. Verify device compliance and select the issued NexaCore-Corp profile.
+2. Confirm the connection is using the managed certificate, not a manually typed password.
+3. Test an internal landing page and a permitted external page.
+4. If a trust warning appears, stop and report the site, device tag and time instead of installing a new certificate.
+
+3.2 Triage DNS and proxy symptoms
+
+Corporate Wi-Fi and Office Network Policy | Network | Office wireless networks, wired desk ports and room connectivity
+
+1. Confirm you are on the correct SSID or a known activated jack.
+2. Check whether a permitted public page and an approved internal full hostname resolve.
+3. Capture the redacted browser error and whether the managed proxy is active.
+4. L2 compares device policy, name resolution and site status. Keep the original settings in place so support can reproduce the fault.
+
+3.3 Request service at a desk or room
+
+Corporate Wi-Fi and Office Network Policy | Network | Office wireless networks, wired desk ports and room connectivity
+
+1. Enter the building, floor, desk or room and jack label.
+2. State if this is a planned activation or an existing service fault.
+3. For static IP, explain why DHCP cannot meet the requirement and enter identifiers through the secure field.
+4. Network Operations confirms testing at the actual jack after provisioning; a nearby active jack is not acceptance evidence.
+
+3.4 Report a suspicious or widespread fault
+
+Corporate Wi-Fi and Office Network Policy | Network | Office wireless networks, wired desk ports and room connectivity
+
+1. Disconnect from a suspected look-alike or rogue wireless network without interacting further.
+2. Note its displayed name, location and time.
+3. For a broad failure, provide affected floors and evidence from wired and wireless paths if available.
+4. Use the on-call route for confirmed critical outage or suspected exposure. The incident owner checks whether to declare a P1 under NC-IT-011.
+
+3.5 Ticket submission and evidence checklist
+
+Corporate Wi-Fi and Office Network Policy | Network | Office wireless networks, wired desk ports and room connectivity
+
+Use the title format "Network: service or asset - symptom or requested action". In the description enter the start time in IST, affected location, people or devices, exact redacted error, reproducible steps, business impact, workaround and a safe callback. For requests, include the desired date, approvals and the specific item or entitlement. Link related records rather than duplicating the issue. Use the restricted upload path if L1 requests diagnostic material; never include passwords, tokens, recovery codes or private customer contents.
+
+3.6 Intake channels and reference codes
+
+Create the ticket at support.nexacore.example or email helpdesk@nexacore.example if the portal is inaccessible. For High incidents call +1 202-555-0142 immediately. A routine request is assigned an NC-REQ reference and an incident an NC-INC reference, each followed by six digits, such as NC-INC-000214. Quote that reference on follow-ups and distinguish the time the event started from the time you reported it. If critical services are unavailable, check status.nexacore.example from an approved alternate connection.
+
+=== PAGE 4 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-007 | Network | v1.0
+
+4. Priority classification, SLA and escalation
+
+Corporate Wi-Fi and Office Network Policy applies the following response and resolution targets to Network tickets for office wireless networks, wired desk ports and room connectivity. L1 confirms priority using the affected scope, available workaround and evidence of security risk. Classify as follows:
+
+• Low: a planned desk-port activation, static IP request or guest-access question. Response: 8 business hours. Resolution: 36 business hours.
+
+• Medium: a single desk or room loses connectivity and there is no usable alternative. Response: 2 business hours. Resolution: 18 business hours.
+
+• High: a confirmed critical floor or site outage, or a suspected rogue access point exposing company traffic. Response: 15 elapsed minutes. Resolution: 4 elapsed hours.
+
+4.1 Hours and clock rules
+
+Business hours are Monday-Friday, 09:00-18:00 IST, excluding company holidays. One business day equals 9 business hours. High runs 24x7; P1 is a major outage label and uses High, not a separate priority. Count from receipt; waiting for users, vendors, stock or approval does not pause the clock. A human acknowledgment that identifies ownership and the next action satisfies response; an automatic receipt does not.
+
+4.2 Escalation matrix and contacts
+
+L1 Service Desk (helpdesk@nexacore.example) owns initial triage. L2 is the assigned domain queue reached via l2@nexacore.example; it handles specialist diagnosis. L3 Engineering (l3@nexacore.example) owns code, infrastructure or vendor engineering actions. The IT Manager (itmanager@nexacore.example) owns breach and cross-team decisions. Security Operations (security@nexacore.example) handles security evidence and containment; use the 24x7 phone route for High rather than waiting for email.
+
+For High, L1 pages L2 at intake and pages Security Operations immediately when security is suspected. If still unresolved, page L3 at 30 elapsed minutes and the IT Manager at 2 elapsed hours. For Low and Medium, hand off to L2 by 50% of the resolution target, L3 by 75% and the IT Manager at breach if still unresolved. Escalate any response breach to the duty lead immediately. These are latest handoff times, not required waiting periods.
+
+4.3 Status transitions and closure
+
+Open means received and not yet being worked. In Progress means the assigned owner has begun triage or fulfillment; approval and vendor waits stay here. Resolved means verified restoration, an accepted stable workaround, fulfilled request or documented authorized denial. Closed means the requester accepted resolution or 3 business days (27 business hours) passed in Resolved without a recurrence report. Only these four statuses are used.
+
+For the same issue, reply while Resolved to return the ticket to In Progress. Accrued resolution time is retained and the resolution clock resumes; the time in Resolved is not counted. After Closed, start a linked Open ticket with fresh clocks and keep the prior decision unchanged. Record the final test, approval or delivery evidence before closure. Service-specific delivery and recovery targets do not replace these ticket SLAs.
+
+=== PAGE 5 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-007 | Network | v1.0
+
+Case example: Room test without interrupting a meeting
+
+Reserve a short diagnostic window or move the meeting to a working room. Confirm whether the console reaches a managed test call, whether audio passes and whether the display itself shows local input. A failed display with reachable conferencing services normally belongs to Hardware. A controller reporting no link at an assigned jack needs Network triage. Check the room ID and capture the exact symptom instead of sending participants' names or recording any private audio in the ticket.
+
+5. Exceptions and approval workflow
+
+Static IP, special network segmentation or temporary bandwidth changes require the business owner and Network Operations. Security Operations also approves new cross-segment traffic. Specify location, device purpose, exposure and removal date; temporary allocations last at most 30 calendar days unless renewed. No exception permits bridging guest and corporate networks.
+
+For a Network exception under the Corporate Wi-Fi and Office Network Policy, submit a separate linked approval request. Enter the rule, business reason, affected scope, requested start and end, residual risk and the person who removes the exception. The policy owner records approvals before implementation, sets an expiry reminder and confirms revocation or renewal by the approved end. The standard rule applies while a decision is pending; approval does not change ticket SLA clocks.
+
+6. Non-compliance and security implications
+
+Personal routers, repeaters, rogue hotspots and unauthorized switches may expose sensitive traffic or create address conflicts. Do not create or use a personal hotspot to bypass office policy, and never use a company computer as a network bridge. Network Operations can disable an affected port and Security Operations investigates possible traffic exposure. Do not independently connect to a suspected rogue SSID to test it.
+
+For suspected compromise, contain only as authorized and use the High on-call route. L1 documents what was observed, when and what protective action is already in place. Do not attach private evidence to bulk messages. The incident owner separates suspected facts from verified facts, uses restricted notes for evidence and records which team authorized restoration. Support staff should not infer a disciplinary outcome from a ticket.
+
+7. Frequently asked questions
+
+7.1 Q: Can a visitor print directly from Guest?
+
+A: No. Guest is internet-only and isolated. Use a sponsor-approved printing workflow rather than adding the visitor device to Corp.
+
+7.2 Q: Why did my guest pass stop working the next day?
+
+A: Each pass expires at most 24 elapsed hours after issue. Ask the host to sponsor a new pass if the visit continues.
+
+7.3 Q: Can I use a personal hotspot on the office floor?
+
+A: Do not create or use one to bypass office network policy. Ask the desk for an approved alternate route if Corp is unavailable.
+
+7.4 Q: My device asks for an unfamiliar certificate. What do I do?
+
+A: Cancel the prompt and record the time and SSID. L1 can check whether the managed profile or authentication server has changed.
+
+=== PAGE 6 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-007 | Network | v1.0
+
+7. Frequently asked questions (continued)
+
+Corporate Wi-Fi and Office Network Policy | Network | Office wireless networks, wired desk ports and room connectivity
+
+7.5 Q: What throughput can I expect on Guest?
+
+A: The per-device cap is 10 Mbps down and 3 Mbps up, not a minimum guarantee. Congestion may reduce actual speeds.
+
+7.6 Q: Can I plug a router into my desk jack?
+
+A: No. An authorized switch or segmented appliance requires a reviewed network change. Report the capacity need through the portal.
+
+7.7 Q: Do I need a static IP to use the office network?
+
+A: Normally no. Standard endpoints use DHCP. Use a static IP request only when the documented application need requires it.
+
+7.8 Q: Can the conference room issue be a Hardware ticket?
+
+A: Yes. A failed display with network service intact is Hardware. If the controller cannot reach its service, submit Network and include the room ID.
+
+7.9 Q: Can I change public DNS to solve a proxy error?
+
+A: No. Test an approved public page and internal hostname with the managed settings intact, then provide the redacted results to L1.
+
+7.10 Q: Should I file separate tickets for every impacted meeting room?
+
+A: Report each affected location in one ticket if the symptoms are shared. L1 links later reports to a confirmed common parent without duplicating recovery work.
+
+7.11 Evidence for service acceptance
+
+Network Operations records the active assignment, approval, device tag and expected expiration for nonstandard addressing. Validate that the assigned device connects, can resolve the intended names and cannot access unintended segments. The user checks the business function, while Network Operations removes stale reservations after the approved window. A port that works with a technician's laptop does not prove the requested device is registered or authorized; record findings for both independently and hand off any endpoint policy issue with the same ticket number.
+
+8. Revision history and related policy cross-references
+
+1.0 | 2027-01-04 | Initial issue. Network Operations maintains this policy, validates cross-references when related limits change and reviews it by 2028-01-04.
+
+• NC-IT-001: IT Helpdesk SLA and Ticket Lifecycle Policy
+• NC-IT-004: VPN and Remote Access Policy
+• NC-IT-009: Printer, Scanner and Peripheral Support Policy
+• NC-IT-011: Incident Management and Major Outage SOP

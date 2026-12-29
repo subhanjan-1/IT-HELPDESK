@@ -1,0 +1,237 @@
+=== PAGE 1 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-008 | Software | v1.0
+
+Email, Collaboration and Phishing Policy
+
+Policy ID: NC-IT-008 | Version: 1.0
+Effective Date: 2027-01-04 | Next Review Date: 2028-01-04
+Owner: Messaging and Collaboration Operations | Ticket Category: Software
+Applies To: Corporate email, teams and approved slack workspaces
+
+1. Purpose and scope
+
+This policy applies to business mailboxes, distribution groups, Teams and approved Slack workspaces. It distinguishes collaboration messages from formal business records. Phishing and suspected accidental disclosure require security triage, not ordinary spam cleanup. Mailbox access is assigned to named users and does not authorize signing in as someone else.
+
+NexaCore Systems Pvt. Ltd. issued this fictional policy for knowledge-base testing. The ticket category for the main workflow is Software. If triage identifies a different failing service, L1 updates the category and records why, without changing the original receipt time. A cross-service event may require linked records with their own categories; it does not add a new option to the portal.
+
+2. Policy statements and rules
+
+2.1 Mailbox and message limits
+
+Email, Collaboration and Phishing Policy | Software | Corporate email, teams and approved slack workspaces
+
+User and shared mailboxes have a 50 GB operating quota, with a warning at 45 GB. The total message size is capped at 25 MB including encoding and attachments; the ordinary raw attachment allowance is 18 MB combined. External domains may enforce lower limits. Use an approved managed link for larger files rather than splitting them into an uncontrolled series of messages.
+
+2.2 Distribution lists
+
+Email, Collaboration and Phishing Policy | Software | Corporate email, teams and approved slack workspaces
+
+Request a named list with the purpose, initial members and 2 designated owners. Default sender scope is internal; external senders require explicit approval from Messaging and Collaboration Operations and the business owner. Owners review membership every 90 days. A distribution list delivers copies to members but does not establish a shared mailbox or a common sent-item history.
+
+2.3 Shared mailbox permissions
+
+Email, Collaboration and Phishing Policy | Software | Corporate email, teams and approved slack workspaces
+
+The mailbox owner approves Full Access for reading and separate Send As or Send on Behalf rights as justified. Use named identities and group-based assignment where supported. Do not give delegates the original user's credentials. Shared inboxes handling customer cases should retain sent items in the shared mailbox so delegates can see whether another team member has replied.
+
+2.4 Teams and Slack retention
+
+Email, Collaboration and Phishing Policy | Software | Corporate email, teams and approved slack workspaces
+
+Teams chats and channel messages use 365-calendar-day retention; approved Slack messages use 180-calendar-day retention. Files stored in managed OneDrive or SharePoint follow NC-IT-006, not the chat-message timer. Store formal decisions in a managed record library. Legal or preservation holds may retain copies outside the normal user view and override ordinary deletion schedules.
+
+=== PAGE 2 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-008 | Software | v1.0
+
+2. Policy statements and rules (continued)
+
+2.5 External sender notices
+
+Email, Collaboration and Phishing Policy | Software | Corporate email, teams and approved slack workspaces
+
+The External label indicates mail originated outside the company; it neither proves a message is malicious nor guarantees safety when absent. Verify changed payment instructions or requests for secrets by an independent known contact method. Inspect the sender domain and link target without visiting the destination. A familiar display name is not enough to authenticate a request.
+
+2.6 Quarantine and release
+
+Email, Collaboration and Phishing Policy | Software | Corporate email, teams and approved slack workspaces
+
+Review quarantine notices only through the managed messaging portal. Provide the quarantine message ID, sender, delivery time and business reason for release. L1 checks the case and Security Operations must approve release of a false positive held for phishing or malware. Confirmed malicious messages are never released. A vendor may need to resend approved file types if a blocked attachment format cannot be cleared.
+
+2.7 Automatic replies and forwarding
+
+Email, Collaboration and Phishing Policy | Software | Corporate email, teams and approved slack workspaces
+
+External out-of-office replies should be generic and include an approved business contact, not travel details, personal numbers or internal project names. Automatic external forwarding is blocked, including rules that redirect copies to a personal inbox. Approved internal delegates handle urgent mail without taking over another user's identity. Inspect rules and delegated access after a compromise because resetting a password may not remove malicious rules.
+
+2.8 Archive and handover
+
+Email, Collaboration and Phishing Policy | Software | Corporate email, teams and approved slack workspaces
+
+On exit, approved mailbox archiving and delegation follow NC-IT-012. The former employee's sign-in remains disabled even if a manager needs business mail. For routine quota management, move formal records to the approved managed repository; do not export a mailbox to personal cloud storage. Do not delete material subject to a preservation hold to free capacity.
+
+2.9 Near-quota send example
+
+Email, Collaboration and Phishing Policy | Software | Corporate email, teams and approved slack workspaces
+
+A user with a 47 GB mailbox attempts to send three attachments totaling 20 MB. The mailbox is over its warning threshold but below the 50 GB operating quota; independently, the raw attachment total exceeds 18 MB. Send an approved link with the right recipient permissions rather than deleting held records or splitting sensitive data into a chain. If the link is external, apply NC-IT-006. Record a failure code and the actual payload size if even a compliant message remains undeliverable.
+
+=== PAGE 3 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-008 | Software | v1.0
+
+3. Step-by-step user and Helpdesk procedures
+
+3.1 Report phishing and spam
+
+Email, Collaboration and Phishing Policy | Software | Corporate email, teams and approved slack workspaces
+
+1. Use the managed Report Phishing action for a suspicious link, impersonation or unexpected attachment.
+2. Call +1 202-555-0142 for suspected phishing and state whether you clicked, entered data or opened a file.
+3. Keep the original for secure analysis and do not forward it.
+4. Use Report Junk for ordinary unsolicited marketing without malicious signs; create a Low Software request if persistent delivery requires support.
+
+3.2 Request a list or mailbox permission
+
+Email, Collaboration and Phishing Policy | Software | Corporate email, teams and approved slack workspaces
+
+1. Identify the list or shared address and name its owners.
+2. Enter member identities via the authorized intake and give the purpose and sender scope.
+3. Attach owner approval and specify Full Access, Send As or Send on Behalf where relevant.
+4. Validate access with a non-sensitive test message and make sure the correct From address appears before completing the ticket.
+
+3.3 Request a release safely
+
+Email, Collaboration and Phishing Policy | Software | Corporate email, teams and approved slack workspaces
+
+1. Open the managed quarantine view and note the message ID and time.
+2. Confirm expected delivery with the sender through a known alternate channel.
+3. Submit the Software request without attaching the suspicious file.
+4. Wait for the disposition; if the verdict is malicious, obtain the business material through another verified channel rather than asking the sender to evade filtering.
+
+3.4 Diagnose delivery or quota
+
+Email, Collaboration and Phishing Policy | Software | Corporate email, teams and approved slack workspaces
+
+1. Check quota and whether one sender or all senders are affected.
+2. Try web mail and record the exact non-delivery status or message trace ID if available.
+3. For a large attachment, compare raw size and total-message limit.
+4. L2 confirms routing or storage controls without needing message content in the ordinary ticket. Escalate if multiple independent mailboxes show the same critical failure.
+
+3.5 Ticket submission and evidence checklist
+
+Email, Collaboration and Phishing Policy | Software | Corporate email, teams and approved slack workspaces
+
+Use the title format "Software: service or asset - symptom or requested action". In the description enter the start time in IST, affected location, people or devices, exact redacted error, reproducible steps, business impact, workaround and a safe callback. For requests, include the desired date, approvals and the specific item or entitlement. Link related records rather than duplicating the issue. Use the restricted upload path if L1 requests diagnostic material; never include passwords, tokens, recovery codes or private customer contents.
+
+3.6 Intake channels and reference codes
+
+Create the ticket at support.nexacore.example or email helpdesk@nexacore.example if the portal is inaccessible. For High incidents call +1 202-555-0142 immediately. A routine request is assigned an NC-REQ reference and an incident an NC-INC reference, each followed by six digits, such as NC-INC-000214. Quote that reference on follow-ups and distinguish the time the event started from the time you reported it. If critical services are unavailable, check status.nexacore.example from an approved alternate connection.
+
+=== PAGE 4 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-008 | Software | v1.0
+
+4. Priority classification, SLA and escalation
+
+Email, Collaboration and Phishing Policy applies the following response and resolution targets to Software tickets for corporate email, Teams and approved Slack workspaces. L1 confirms priority using the affected scope, available workaround and evidence of security risk. Classify as follows:
+
+• Low: a planned distribution list, approved mailbox delegation or an unwanted mailing-list message without malicious signs. Response: 8 business hours. Resolution: 36 business hours.
+
+• Medium: a single user or shared mailbox unable to send or receive required mail without a workaround or security indicators. Response: 2 business hours. Resolution: 18 business hours.
+
+• High: a suspected targeted phishing message, credential entry on a phishing page, malicious attachment execution or confirmed critical mail outage. Response: 15 elapsed minutes. Resolution: 4 elapsed hours.
+
+4.1 Hours and clock rules
+
+Business hours are Monday-Friday, 09:00-18:00 IST, excluding company holidays. One business day equals 9 business hours. High runs 24x7; P1 is a major outage label and uses High, not a separate priority. Count from receipt; waiting for users, vendors, stock or approval does not pause the clock. A human acknowledgment that identifies ownership and the next action satisfies response; an automatic receipt does not.
+
+4.2 Escalation matrix and contacts
+
+L1 Service Desk (helpdesk@nexacore.example) owns initial triage. L2 is the assigned domain queue reached via l2@nexacore.example; it handles specialist diagnosis. L3 Engineering (l3@nexacore.example) owns code, infrastructure or vendor engineering actions. The IT Manager (itmanager@nexacore.example) owns breach and cross-team decisions. Security Operations (security@nexacore.example) handles security evidence and containment; use the 24x7 phone route for High rather than waiting for email.
+
+For High, L1 pages L2 at intake and pages Security Operations immediately when security is suspected. If still unresolved, page L3 at 30 elapsed minutes and the IT Manager at 2 elapsed hours. For Low and Medium, hand off to L2 by 50% of the resolution target, L3 by 75% and the IT Manager at breach if still unresolved. Escalate any response breach to the duty lead immediately. These are latest handoff times, not required waiting periods.
+
+4.3 Status transitions and closure
+
+Open means received and not yet being worked. In Progress means the assigned owner has begun triage or fulfillment; approval and vendor waits stay here. Resolved means verified restoration, an accepted stable workaround, fulfilled request or documented authorized denial. Closed means the requester accepted resolution or 3 business days (27 business hours) passed in Resolved without a recurrence report. Only these four statuses are used.
+
+For the same issue, reply while Resolved to return the ticket to In Progress. Accrued resolution time is retained and the resolution clock resumes; the time in Resolved is not counted. After Closed, start a linked Open ticket with fresh clocks and keep the prior decision unchanged. Record the final test, approval or delivery evidence before closure. Service-specific delivery and recovery targets do not replace these ticket SLAs.
+
+=== PAGE 5 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-008 | Software | v1.0
+
+Case example: Verify a suspected sender independently
+
+A vendor message asks the accounts team to change bank details. The display name matches previous mail, but the request is unexpected. Verify using a phone number already on file, not the number in the message, and use Report Phishing if impersonation is suspected. Call the High route and avoid exposing the message to other employees by forwarding it. If a user replied or entered credentials, tell responders what was submitted and when without posting the credentials themselves.
+
+5. Exceptions and approval workflow
+
+External guest access or cross-domain sharing requires the workspace or mailbox owner and applicable Data Owner approval. Confidential external content also needs Security Operations approval under NC-IT-006. Automatic external forwarding is prohibited; use approved named-recipient workflows instead. An approved retention hold is applied by an authorized custodian, not toggled by a workspace owner.
+
+For a Software exception under the Email, Collaboration and Phishing Policy, submit a separate linked approval request. Enter the rule, business reason, affected scope, requested start and end, residual risk and the person who removes the exception. The policy owner records approvals before implementation, sets an expiry reminder and confirms revocation or renewal by the approved end. The standard rule applies while a decision is pending; approval does not change ticket SLA clocks.
+
+6. Non-compliance and security implications
+
+Do not forward suspicious mail to colleagues or reply to validate it. Clicking links, enabling macros or entering credentials can cause exposure. Security Operations may revoke sessions, remove messages and quarantine endpoint files. Report a mistaken external send immediately if sensitive data was exposed. Repeated violations are referred through the internal security review process.
+
+For suspected compromise, contain only as authorized and use the High on-call route. L1 documents what was observed, when and what protective action is already in place. Do not attach private evidence to bulk messages. The incident owner separates suspected facts from verified facts, uses restricted notes for evidence and records which team authorized restoration. Support staff should not infer a disciplinary outcome from a ticket.
+
+7. Frequently asked questions
+
+7.1 Q: Can I email a 24 MB raw attachment?
+
+A: No. The raw combined allowance is 18 MB and total encoded size is capped at 25 MB. Send an approved link instead.
+
+7.2 Q: When will my mailbox warn that it is full?
+
+A: At 45 GB against the 50 GB operating quota. Review storage before attempting a large send.
+
+7.3 Q: Can I ask for a shared mailbox with a common password?
+
+A: No. The business owner approves permissions for individually named company accounts.
+
+7.4 Q: How long are Teams messages kept?
+
+A: 365 calendar days under the standard policy. Files have separate storage rules, and a hold can retain messages beyond normal visibility.
+
+=== PAGE 6 ===
+NexaCore Systems Pvt. Ltd. | NC-IT-008 | Software | v1.0
+
+7. Frequently asked questions (continued)
+
+Email, Collaboration and Phishing Policy | Software | Corporate email, teams and approved slack workspaces
+
+7.5 Q: Does approved Slack have the same retention as Teams?
+
+A: No. Slack messages are retained for 180 calendar days; Teams messages for 365 calendar days.
+
+7.6 Q: Is a message with no External label safe?
+
+A: No. A compromised internal account can send phishing. Verify unusual requests independently and report suspicious content.
+
+7.7 Q: Can L1 release an email quarantined as malware?
+
+A: Not without Security Operations approval of a false-positive verdict. A confirmed malicious message is not released.
+
+7.8 Q: Is it okay to forward my inbox while travelling?
+
+A: Not to an external address. Use approved remote access and a named internal delegate where appropriate.
+
+7.9 Q: I clicked a suspicious link but did not enter anything. Should I report it?
+
+A: Yes. Report High Software, call immediately and say exactly what occurred so Security Operations can assess the device and session.
+
+7.10 Q: Why did my deleted chat not remove a file?
+
+A: A chat item and its file have different underlying stores. Check the managed library and request authorized deletion or recovery separately.
+
+7.11 Evidence for service acceptance
+
+After adding a delegate, use a non-sensitive test message and confirm whether the requested behavior was Full Access, Send As or Send on Behalf. A successful read does not show the delegate can send, and a successful Send As test should not be mistaken for a right to read archived content. Keep the owner approval and the permission name attached to the request. If the change is time-bounded, record expiry so offboarding reviews can remove obsolete rights without deleting the mailbox or its held messages.
+
+8. Revision history and related policy cross-references
+
+1.0 | 2027-01-04 | Initial issue. Messaging and Collaboration Operations maintains this policy, validates cross-references when related limits change and reviews it by 2028-01-04.
+
+• NC-IT-001: IT Helpdesk SLA and Ticket Lifecycle Policy
+• NC-IT-005: Password, MFA and Account Access Policy
+• NC-IT-006: Data Backup, Recovery and Cloud Storage Policy
+• NC-IT-012: Onboarding and Offboarding IT Checklist and FAQ

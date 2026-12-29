@@ -4,10 +4,10 @@ const STATUS_OPTIONS = ['Open', 'In Progress', 'Resolved', 'Closed']
 const FILTER_OPTIONS = ['All', ...STATUS_OPTIONS]
 
 const STATUS_STYLES = {
-  Open: 'border-[#1B3A63]/30 bg-white text-[#1B3A63]',
-  'In Progress': 'border-[#1B3A63] bg-[#1B3A63] text-white',
-  Resolved: 'border-[#0B1628] bg-[#0B1628] text-white',
-  Closed: 'border-[#64748B]/40 bg-[#F5F7FA] text-[#475D7A]',
+  Open: 'border-blue-300 bg-blue-50 text-blue-700',
+  'In Progress': 'border-amber-300 bg-amber-50 text-amber-800',
+  Resolved: 'border-emerald-300 bg-emerald-50 text-emerald-700',
+  Closed: 'border-slate-300 bg-slate-100 text-slate-700',
 }
 
 const PRIORITY_STYLES = {
@@ -48,7 +48,7 @@ export function TicketListSection({
   title = 'User Tickets',
   isAdmin = false,
   updatingId = null,
-  onUpdateStatus,
+  onEditStatus,
   onViewTicket,
 }) {
   const [statusFilter, setStatusFilter] = useState('All')
@@ -152,23 +152,26 @@ export function TicketListSection({
                       if (isAdmin) e.stopPropagation()
                     }}
                   >
-                    {isAdmin && onUpdateStatus ? (
-                      <select
-                        aria-label={`Update status for ticket #${ticket.ticket_id}`}
+                    {isAdmin && onEditStatus ? (
+                      <button
+                        type="button"
                         disabled={updatingId === ticket.ticket_id}
-                        value={ticket.status}
-                        onChange={(e) => onUpdateStatus(ticket.ticket_id, e.target.value)}
-                        className="rounded-lg border border-[#C5D4E8] bg-white px-2.5 py-1 text-xs font-medium text-[#0B1628] outline-none transition focus:border-[#1B3A63] disabled:opacity-60"
+                        onClick={() => onEditStatus(ticket)}
+                        aria-label={`Edit status for ticket #${ticket.ticket_id}`}
+                        title="Click to edit status and add notes"
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition hover:opacity-85 disabled:opacity-60 ${
+                          STATUS_STYLES[ticket.status] ||
+                          'border-[#E2E7EE] bg-[#F5F7FA] text-[#475D7A]'
+                        }`}
                       >
-                        {STATUS_OPTIONS.map((status) => (
-                          <option key={status} value={status}>
-                            {status}
-                          </option>
-                        ))}
-                      </select>
+                        <span>{ticket.status}</span>
+                        <span aria-hidden="true" className="text-[10px] opacity-75">
+                          ✎
+                        </span>
+                      </button>
                     ) : (
                       <span
-                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                           STATUS_STYLES[ticket.status] ||
                           'border-[#E2E7EE] bg-[#F5F7FA] text-[#475D7A]'
                         }`}

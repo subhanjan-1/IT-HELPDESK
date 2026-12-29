@@ -1,14 +1,37 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const CATEGORIES = ['Hardware', 'Software', 'Network', 'Other']
 const PRIORITIES = ['Low', 'Medium', 'High']
 
-export function CreateTicketModal({ isOpen, onClose, onSubmit, submitting = false }) {
+export function CreateTicketModal({
+  isOpen,
+  onClose,
+  onSubmit,
+  submitting = false,
+  initialValues = null,
+  modalTitle = 'Create Support Ticket',
+  modalSubtitle = 'Describe your issue and our IT team will follow up.',
+  submitLabel = 'Submit Ticket',
+  hidePriority = false,
+}) {
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState(CATEGORIES[0])
   const [priority, setPriority] = useState('Medium')
   const [description, setDescription] = useState('')
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (!isOpen) return
+    setTitle(initialValues?.title || '')
+    setCategory(
+      CATEGORIES.includes(initialValues?.category) ? initialValues.category : CATEGORIES[0]
+    )
+    setPriority(
+      PRIORITIES.includes(initialValues?.priority) ? initialValues.priority : 'Medium'
+    )
+    setDescription(initialValues?.description || '')
+    setError('')
+  }, [isOpen, initialValues])
 
   if (!isOpen) return null
 
@@ -56,10 +79,10 @@ export function CreateTicketModal({ isOpen, onClose, onSubmit, submitting = fals
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <h2 id="create-ticket-title" className="text-lg font-semibold text-[#0B1628]">
-              Create Support Ticket
+              {modalTitle}
             </h2>
             <p className="mt-0.5 text-xs text-[#475D7A]">
-              Describe your issue and our IT team will follow up.
+              {modalSubtitle}
             </p>
           </div>
           <button
@@ -97,7 +120,7 @@ export function CreateTicketModal({ isOpen, onClose, onSubmit, submitting = fals
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className={hidePriority ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-2 gap-3'}>
             <div>
               <label htmlFor="ticket-category" className="mb-1 block text-xs font-semibold text-[#0B1628]">
                 Category
@@ -117,25 +140,32 @@ export function CreateTicketModal({ isOpen, onClose, onSubmit, submitting = fals
               </select>
             </div>
 
-            <div>
-              <label htmlFor="ticket-priority" className="mb-1 block text-xs font-semibold text-[#0B1628]">
-                Priority
-              </label>
-              <select
-                id="ticket-priority"
-                disabled={submitting}
-                value={priority}
-                onChange={(e) => setPriority(e.target.value)}
-                className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-2 text-sm text-[#0B1628] outline-none transition focus:border-[#1B3A63] disabled:opacity-60"
-              >
-                {PRIORITIES.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {!hidePriority && (
+              <div>
+                <label htmlFor="ticket-priority" className="mb-1 block text-xs font-semibold text-[#0B1628]">
+                  Priority
+                </label>
+                <select
+                  id="ticket-priority"
+                  disabled={submitting}
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value)}
+                  className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-2 text-sm text-[#0B1628] outline-none transition focus:border-[#1B3A63] disabled:opacity-60"
+                >
+                  {PRIORITIES.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
+          {hidePriority && (
+            <p className="-mt-2 text-[11px] text-[#64748B]">
+              Priority will be assigned automatically from company policy when sent.
+            </p>
+          )}
 
           <div>
             <label htmlFor="ticket-description" className="mb-1 block text-xs font-semibold text-[#0B1628]">
@@ -169,7 +199,7 @@ export function CreateTicketModal({ isOpen, onClose, onSubmit, submitting = fals
               disabled={submitting}
               className="rounded-lg bg-[#1B3A63] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#142D4F] disabled:opacity-60"
             >
-              {submitting ? 'Submitting...' : 'Submit Ticket'}
+              {submitting ? 'Sending...' : submitLabel}
             </button>
           </div>
         </form>
