@@ -352,19 +352,23 @@ export function HomePage() {
             : [],
       }
 
+      const isDraftSubmit = body.draft_action === 'submit' && Boolean(activeDraft)
+
       setConversations((prev) =>
         prev.map((chat) => {
           if (chat.id !== sessionId) return chat
           const withoutOptimistic = (chat.messages || []).filter((m) => m.id !== optimisticId)
           return {
             ...chat,
-            messages: [...withoutOptimistic, savedUserMessage, aiMessage],
+            messages: isDraftSubmit
+              ? [...withoutOptimistic, savedUserMessage]
+              : [...withoutOptimistic, savedUserMessage, aiMessage],
             loaded: true,
           }
         })
       )
 
-      if (body.draft_action === 'submit' && activeDraft) {
+      if (isDraftSubmit) {
         await handleCreateTicket({
           title: activeDraft.title,
           description: activeDraft.description,
