@@ -67,39 +67,39 @@ export function AdminDashboard() {
           fetch(`${API_BASE_URL}/tickets/stats`, { headers }),
         ])
 
-      const [ticketsBody, statsBody] = await Promise.all([
-        ticketsRes.json().catch(() => ({})),
-        statsRes.json().catch(() => ({})),
-      ])
+        const [ticketsBody, statsBody] = await Promise.all([
+          ticketsRes.json().catch(() => ({})),
+          statsRes.json().catch(() => ({})),
+        ])
 
-      if (!ticketsRes.ok) {
-        throw new Error(ticketsBody?.message || ticketsBody?.detail || 'Failed to load tickets.')
-      }
-      if (!statsRes.ok) {
-        throw new Error(statsBody?.message || statsBody?.detail || 'Failed to load stats.')
-      }
-
-      const fetchedTickets = Array.isArray(ticketsBody?.data) ? ticketsBody.data : []
-      setTickets(fetchedTickets)
-      if (nextRaisedBy === 'All') {
-        const seen = new Map()
-        for (const t of fetchedTickets) {
-          if (t.created_by != null && !seen.has(t.created_by)) {
-            seen.set(t.created_by, {
-              value: t.created_by,
-              label: `${t.created_by_username || 'User'} (#${t.created_by})`,
-            })
-          }
+        if (!ticketsRes.ok) {
+          throw new Error(ticketsBody?.message || ticketsBody?.detail || 'Failed to load tickets.')
         }
-        setUserOptions(Array.from(seen.values()))
+        if (!statsRes.ok) {
+          throw new Error(statsBody?.message || statsBody?.detail || 'Failed to load stats.')
+        }
+
+        const fetchedTickets = Array.isArray(ticketsBody?.data) ? ticketsBody.data : []
+        setTickets(fetchedTickets)
+        if (nextRaisedBy === 'All') {
+          const seen = new Map()
+          for (const t of fetchedTickets) {
+            if (t.created_by != null && !seen.has(t.created_by)) {
+              seen.set(t.created_by, {
+                value: t.created_by,
+                label: `${t.created_by_username || 'User'} (#${t.created_by})`,
+              })
+            }
+          }
+          setUserOptions(Array.from(seen.values()))
+        }
+        if (statsBody?.data) setStats(statsBody.data)
+      } catch (err) {
+        setError(err.message || 'Failed to load admin dashboard.')
+      } finally {
+        setLoading(false)
       }
-      if (statsBody?.data) setStats(statsBody.data)
-    } catch (err) {
-      setError(err.message || 'Failed to load admin dashboard.')
-    } finally {
-      setLoading(false)
-    }
-  }, [token, sortBy, sortOrder, raisedByFilter])
+    }, [token, sortBy, sortOrder, raisedByFilter])
 
   useEffect(() => {
     if (token) fetchDashboard(sortBy, sortOrder, raisedByFilter)
@@ -156,7 +156,7 @@ export function AdminDashboard() {
     <div className="flex min-h-screen flex-col bg-gradient-to-br from-[#07101F] via-[#0B1628] to-[#1B3A63] text-[#0B1628]">
       <Navbar variant="dark" />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-5 py-8">
+      <main className="mx-auto w-full max-w-[1400px] flex-1 space-y-6 px-6 py-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-white">Admin Dashboard</h1>
@@ -232,16 +232,14 @@ export function AdminDashboard() {
       {toast && (
         <div
           role="status"
-          className={`fixed right-5 bottom-5 z-50 flex items-center gap-3 rounded-xl border px-4 py-3 text-xs font-semibold shadow-xl ${
-            toast.type === 'error'
-              ? 'border-red-300 bg-red-50 text-red-800'
-              : 'border-emerald-300 bg-emerald-50 text-emerald-800'
-          }`}
+          className={`fixed right-5 bottom-5 z-50 flex items-center gap-3 rounded-xl border px-4 py-3 text-xs font-semibold shadow-xl ${toast.type === 'error'
+            ? 'border-red-300 bg-red-50 text-red-800'
+            : 'border-emerald-300 bg-emerald-50 text-emerald-800'
+            }`}
         >
           <span
-            className={`h-2 w-2 rounded-full ${
-              toast.type === 'error' ? 'bg-red-600' : 'bg-emerald-600'
-            }`}
+            className={`h-2 w-2 rounded-full ${toast.type === 'error' ? 'bg-red-600' : 'bg-emerald-600'
+              }`}
           />
           <span>{toast.message}</span>
           <button

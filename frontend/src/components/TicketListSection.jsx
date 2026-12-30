@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { TicketLogsModal } from './TicketActivityLog'
 
 const STATUS_OPTIONS = ['Open', 'In Progress', 'Hold', 'Resolved', 'Closed']
 const FILTER_OPTIONS = ['All', ...STATUS_OPTIONS]
@@ -80,9 +81,8 @@ function SortIndicator({ active, order }) {
   return (
     <span
       aria-hidden="true"
-      className={`ml-1 inline-flex text-[10px] leading-none ${
-        active ? 'text-[#0B1628]' : 'text-[#94A3B8]'
-      }`}
+      className={`ml-1 inline-flex text-[10px] leading-none ${active ? 'text-[#0B1628]' : 'text-[#94A3B8]'
+        }`}
     >
       {active ? (order === 'asc' ? '↑' : '↓') : '↕'}
     </span>
@@ -112,6 +112,7 @@ export function TicketListSection({
   const [pageSize, setPageSize] = useState(5)
   const [localSortBy, setLocalSortBy] = useState('created_at')
   const [localSortOrder, setLocalSortOrder] = useState('desc')
+  const [logsTicket, setLogsTicket] = useState(null)
   const filterRef = useRef(null)
   const userTicketNumbers = buildUserTicketNumberMap(tickets)
 
@@ -202,19 +203,19 @@ export function TicketListSection({
     },
     ...(isAdmin && raisedByOptions.length > 0
       ? [
-          {
-            key: 'raised_by',
-            label: 'Raised By',
-            value: String(raisedByFilter),
-            onChange: (val) => { onRaisedByChange?.(val); setCurrentPage(1) },
-            options: ['All', ...raisedByOptions.map((u) => String(u.value))],
-            optionLabels: Object.fromEntries(
-              raisedByOptions.map((u) => [String(u.value), u.label])
-            ),
-            allLabel: 'All Users',
-            dots: null,
-          },
-        ]
+        {
+          key: 'raised_by',
+          label: 'Raised By',
+          value: String(raisedByFilter),
+          onChange: (val) => { onRaisedByChange?.(val); setCurrentPage(1) },
+          options: ['All', ...raisedByOptions.map((u) => String(u.value))],
+          optionLabels: Object.fromEntries(
+            raisedByOptions.map((u) => [String(u.value), u.label])
+          ),
+          allLabel: 'All Users',
+          dots: null,
+        },
+      ]
       : []),
   ]
 
@@ -230,19 +231,19 @@ export function TicketListSection({
   const sortedTickets = onSortChange
     ? filteredTickets
     : [...filteredTickets].sort((a, b) => {
-        let cmp = 0
-        if (sortBy === 'ticket_id') {
-          cmp = a.ticket_id - b.ticket_id
-        } else if (sortBy === 'status') {
-          cmp = (STATUS_RANK[a.status] ?? 6) - (STATUS_RANK[b.status] ?? 6)
-        } else if (sortBy === 'priority') {
-          cmp = (PRIORITY_RANK[a.priority] ?? 4) - (PRIORITY_RANK[b.priority] ?? 4)
-        } else {
-          cmp = new Date(a.created_at) - new Date(b.created_at)
-        }
-        if (cmp === 0) cmp = a.ticket_id - b.ticket_id
-        return sortOrder === 'asc' ? cmp : -cmp
-      })
+      let cmp = 0
+      if (sortBy === 'ticket_id') {
+        cmp = a.ticket_id - b.ticket_id
+      } else if (sortBy === 'status') {
+        cmp = (STATUS_RANK[a.status] ?? 6) - (STATUS_RANK[b.status] ?? 6)
+      } else if (sortBy === 'priority') {
+        cmp = (PRIORITY_RANK[a.priority] ?? 4) - (PRIORITY_RANK[b.priority] ?? 4)
+      } else {
+        cmp = new Date(a.created_at) - new Date(b.created_at)
+      }
+      if (cmp === 0) cmp = a.ticket_id - b.ticket_id
+      return sortOrder === 'asc' ? cmp : -cmp
+    })
 
   const totalPages = Math.max(1, Math.ceil(sortedTickets.length / pageSize))
   const safePage = Math.min(currentPage, totalPages)
@@ -287,11 +288,10 @@ export function TicketListSection({
               type="button"
               onClick={() => setFilterOpen((prev) => !prev)}
               aria-expanded={filterOpen}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                filterOpen || hasActiveFilters
-                  ? 'border-[#1B3A63] bg-[#0B1628] text-white shadow-xs'
-                  : 'border-[#CBD5E1] bg-white text-[#0B1628] hover:border-[#94A3B8] hover:bg-[#F8FAFC]'
-              }`}
+              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${filterOpen || hasActiveFilters
+                ? 'border-[#1B3A63] bg-[#0B1628] text-white shadow-xs'
+                : 'border-[#CBD5E1] bg-white text-[#0B1628] hover:border-[#94A3B8] hover:bg-[#F8FAFC]'
+                }`}
             >
               <svg
                 className="h-3.5 w-3.5"
@@ -323,11 +323,10 @@ export function TicketListSection({
                           key={group.key}
                           type="button"
                           onClick={() => setActiveFilterTab(group.key)}
-                          className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition ${
-                            isActive
-                              ? 'bg-white text-[#0B1628] shadow-xs ring-1 ring-[#E2E7EE]'
-                              : 'text-[#475D7A] hover:bg-white/60 hover:text-[#0B1628]'
-                          }`}
+                          className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition ${isActive
+                            ? 'bg-white text-[#0B1628] shadow-xs ring-1 ring-[#E2E7EE]'
+                            : 'text-[#475D7A] hover:bg-white/60 hover:text-[#0B1628]'
+                            }`}
                         >
                           <span>{group.label}</span>
                           {hasValue && (
@@ -351,11 +350,10 @@ export function TicketListSection({
                             key={option}
                             type="button"
                             onClick={() => currentGroup.onChange(option)}
-                            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition ${
-                              selected
-                                ? 'bg-[#0B1628]/5 font-semibold text-[#0B1628]'
-                                : 'text-[#475D7A] hover:bg-[#F8FAFC] hover:text-[#0B1628]'
-                            }`}
+                            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition ${selected
+                              ? 'bg-[#0B1628]/5 font-semibold text-[#0B1628]'
+                              : 'text-[#475D7A] hover:bg-[#F8FAFC] hover:text-[#0B1628]'
+                              }`}
                           >
                             <span className="flex items-center gap-2">
                               {dot && <span className={`h-2 w-2 rounded-full ${dot}`} />}
@@ -424,12 +422,12 @@ export function TicketListSection({
         <div className="overflow-x-auto rounded-xl border border-[#E2E7EE]">
           <table className="min-w-full divide-y divide-[#E2E7EE] text-left">
             <thead className="bg-[#F5F7FA] text-[11px] font-semibold tracking-wider text-[#475D7A] uppercase">
-              <tr>
+              <tr className="whitespace-nowrap">
                 <th className="px-4 py-3">
                   <button
                     type="button"
                     onClick={() => handleSort('ticket_id')}
-                    className="inline-flex items-center font-semibold uppercase tracking-wider transition hover:text-[#0B1628]"
+                    className="inline-flex items-center whitespace-nowrap font-semibold uppercase tracking-wider transition hover:text-[#0B1628]"
                   >
                     ID
                     <SortIndicator active={sortBy === 'ticket_id'} order={sortOrder} />
@@ -441,7 +439,7 @@ export function TicketListSection({
                   <button
                     type="button"
                     onClick={() => handleSort('priority')}
-                    className="inline-flex items-center font-semibold uppercase tracking-wider transition hover:text-[#0B1628]"
+                    className="inline-flex items-center whitespace-nowrap font-semibold uppercase tracking-wider transition hover:text-[#0B1628]"
                   >
                     Priority
                     <SortIndicator active={sortBy === 'priority'} order={sortOrder} />
@@ -452,7 +450,7 @@ export function TicketListSection({
                   <button
                     type="button"
                     onClick={() => handleSort('status')}
-                    className="inline-flex items-center font-semibold uppercase tracking-wider transition hover:text-[#0B1628]"
+                    className="inline-flex items-center whitespace-nowrap font-semibold uppercase tracking-wider transition hover:text-[#0B1628]"
                   >
                     Status
                     <SortIndicator active={sortBy === 'status'} order={sortOrder} />
@@ -462,12 +460,13 @@ export function TicketListSection({
                   <button
                     type="button"
                     onClick={() => handleSort('created_at')}
-                    className="inline-flex items-center font-semibold uppercase tracking-wider transition hover:text-[#0B1628]"
+                    className="inline-flex items-center whitespace-nowrap font-semibold uppercase tracking-wider transition hover:text-[#0B1628]"
                   >
                     Created
                     <SortIndicator active={sortBy === 'created_at'} order={sortOrder} />
                   </button>
                 </th>
+                <th className="px-4 py-3 text-center">Logs</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E7EE] bg-white text-sm">
@@ -479,74 +478,99 @@ export function TicketListSection({
                   .split(/\n\n\[(Admin Hold|User Reply|Image)\]:\s*/)[0]
                   ?.trim()
                 return (
-                <tr
-                  key={ticket.ticket_id}
-                  onClick={() => onViewTicket?.({ ...ticket, display_ticket_number: displayNumber })}
-                  className={`transition hover:bg-[#F5F7FA]/80 ${
-                    onViewTicket ? 'cursor-pointer' : ''
-                  }`}
-                >
-                  <td className="px-4 py-3 font-mono text-xs font-semibold text-[#1B3A63]">
-                    #{displayNumber}
-                  </td>
-                  <td className="max-w-xs px-4 py-3">
-                    <p className="truncate font-medium text-[#0B1628]" title={ticket.title}>
-                      {ticket.title}
-                    </p>
-                    <p className="truncate text-xs text-[#64748B]" title={cleanSummary}>
-                      {cleanSummary}
-                    </p>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-[#475D7A]">{ticket.category}</td>
-                  <td className="px-4 py-3 text-xs">
-                    <span
-                      className={`inline-flex rounded-full border px-2.5 py-0.5 font-semibold ${
-                        PRIORITY_STYLES[ticket.priority] ||
-                        'border-[#E2E7EE] bg-[#F5F7FA] text-[#475D7A]'
+                  <tr
+                    key={ticket.ticket_id}
+                    onClick={() => onViewTicket?.({ ...ticket, display_ticket_number: displayNumber })}
+                    className={`transition hover:bg-[#F5F7FA]/80 ${onViewTicket ? 'cursor-pointer' : ''
                       }`}
+                  >
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-[#1B3A63]">
+                      #{displayNumber}
+                    </td>
+                    <td className="max-w-[260px] px-4 py-3 lg:max-w-[340px]">
+                      <p className="truncate font-medium text-[#0B1628]" title={ticket.title}>
+                        {ticket.title}
+                      </p>
+                      <p className="truncate text-xs text-[#64748B]" title={cleanSummary}>
+                        {cleanSummary}
+                      </p>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-xs text-[#475D7A]">
+                      {ticket.category}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-xs">
+                      <span
+                        className={`inline-flex whitespace-nowrap rounded-full border px-2.5 py-0.5 font-semibold ${PRIORITY_STYLES[ticket.priority] ||
+                          'border-[#E2E7EE] bg-[#F5F7FA] text-[#475D7A]'
+                          }`}
+                      >
+                        {ticket.priority}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-xs text-[#475D7A]">
+                      {ticket.created_by_username}
+                    </td>
+                    <td
+                      className="whitespace-nowrap px-4 py-3"
+                      onClick={(e) => {
+                        if (isAdmin) e.stopPropagation()
+                      }}
                     >
-                      {ticket.priority}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-[#475D7A]">
-                    {ticket.created_by_username}
+                      {isAdmin && onEditStatus ? (
+                        <button
+                          type="button"
+                          disabled={updatingId === ticket.ticket_id}
+                          onClick={() => onEditStatus(ticket)}
+                          aria-label={`Edit status for ticket #${ticket.ticket_id}`}
+                          title="Click to edit status and add notes"
+                          className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-0.5 text-xs font-semibold transition hover:opacity-85 disabled:opacity-60 ${STATUS_STYLES[ticket.status] ||
+                            'border-[#E2E7EE] bg-[#F5F7FA] text-[#475D7A]'
+                            }`}
+                        >
+                          <span>{ticket.status}</span>
+                          <span aria-hidden="true" className="text-[10px] opacity-75">
+                            ✎
+                          </span>
+                        </button>
+                      ) : (
+                        <span
+                          className={`inline-flex whitespace-nowrap rounded-full border px-3 py-0.5 text-xs font-semibold ${STATUS_STYLES[ticket.status] ||
+                            'border-[#E2E7EE] bg-[#F5F7FA] text-[#475D7A]'
+                            }`}
+                        >
+                          {ticket.status}
+                        </span>
+                      )}
+                    </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right text-xs text-[#64748B]">
+                    {formatDate(ticket.created_at)}
                   </td>
                   <td
-                    className="px-4 py-3"
-                    onClick={(e) => {
-                      if (isAdmin) e.stopPropagation()
-                    }}
+                    className="whitespace-nowrap px-4 py-3 text-center"
+                    onClick={(e) => e.stopPropagation()}
                   >
-                    {isAdmin && onEditStatus ? (
-                      <button
-                        type="button"
-                        disabled={updatingId === ticket.ticket_id}
-                        onClick={() => onEditStatus(ticket)}
-                        aria-label={`Edit status for ticket #${ticket.ticket_id}`}
-                        title="Click to edit status and add notes"
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition hover:opacity-85 disabled:opacity-60 ${
-                          STATUS_STYLES[ticket.status] ||
-                          'border-[#E2E7EE] bg-[#F5F7FA] text-[#475D7A]'
-                        }`}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLogsTicket({ ...ticket, display_ticket_number: displayNumber })
+                      }
+                      aria-label={`View logs for ticket #${displayNumber}`}
+                      title="View status logs"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1B3A63] transition hover:border-[#1B3A63] hover:bg-[#0B1628] hover:text-white"
+                    >
+                      <svg
+                        className="h-3.5 w-3.5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        aria-hidden="true"
                       >
-                        <span>{ticket.status}</span>
-                        <span aria-hidden="true" className="text-[10px] opacity-75">
-                          ✎
-                        </span>
-                      </button>
-                    ) : (
-                      <span
-                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                          STATUS_STYLES[ticket.status] ||
-                          'border-[#E2E7EE] bg-[#F5F7FA] text-[#475D7A]'
-                        }`}
-                      >
-                        {ticket.status}
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-right text-xs text-[#64748B]">
-                    {formatDate(ticket.created_at)}
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                      </svg>
+                      <span>Logs</span>
+                    </button>
                   </td>
                 </tr>
                 )
@@ -599,11 +623,10 @@ export function TicketListSection({
                     type="button"
                     onClick={() => setCurrentPage(page)}
                     aria-current={active ? 'page' : undefined}
-                    className={`h-7 min-w-7 rounded-lg px-2 text-xs font-semibold transition ${
-                      active
-                        ? 'bg-[#0B1628] text-white shadow-xs'
-                        : 'border border-[#E2E7EE] bg-white text-[#475D7A] hover:border-[#CBD5E1] hover:text-[#0B1628]'
-                    }`}
+                    className={`h-7 min-w-7 rounded-lg px-2 text-xs font-semibold transition ${active
+                      ? 'bg-[#0B1628] text-white shadow-xs'
+                      : 'border border-[#E2E7EE] bg-white text-[#475D7A] hover:border-[#CBD5E1] hover:text-[#0B1628]'
+                      }`}
                   >
                     {page}
                   </button>
@@ -622,6 +645,8 @@ export function TicketListSection({
           </div>
         </div>
       )}
+
+      <TicketLogsModal ticket={logsTicket} onClose={() => setLogsTicket(null)} />
     </section>
   )
 }
