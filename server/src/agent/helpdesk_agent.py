@@ -1,29 +1,31 @@
 import os
 from typing import Literal
-
+ 
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 from langchain.agents import create_agent
 from langchain_google_genai import ChatGoogleGenerativeAI
-
+ 
 from src.config.db_config import BASE_DIR
 from src.schemas.chat_schema import PendingTicketProposal
 from src.tools.rag_tools import search_knowledge_base
-
+ 
+ 
 load_dotenv(BASE_DIR / ".env")
-
-
+ 
+ 
 # Unified Gemini model
 llm = ChatGoogleGenerativeAI(
     model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
     temperature=0,
 )
-
-
+ 
+ 
 class AgentResponse(BaseModel):
     answer: str = Field(
         description="Helpful, concise, natural response to display to the employee."
     )
+ 
     ticket_offered: bool = Field(
         default=False,
         description=(
@@ -32,6 +34,7 @@ class AgentResponse(BaseModel):
             "is missing or troubleshooting did not help)."
         ),
     )
+ 
     draft_action: Literal["none", "create", "update", "cancel", "submit"] = Field(
         default="none",
         description=(
@@ -44,6 +47,7 @@ class AgentResponse(BaseModel):
             "'none' otherwise."
         ),
     )
+ 
     pending_ticket: PendingTicketProposal | None = Field(
         default=None,
         description=(
@@ -51,16 +55,16 @@ class AgentResponse(BaseModel):
             "Leave null when draft_action is 'none', 'cancel', or 'submit'."
         ),
     )
-
-
+ 
+ 
 # Unified agent instructions
 SYSTEM_PROMPT = """
 You are ResolveIQ, an IT Helpdesk Assistant.
-
+ 
 Your job is to help employees resolve IT problems using approved
 company knowledge-base documents and, when needed, prepare support
 ticket drafts for employee review and confirmation.
-
+ 
 Knowledge Base Rules:
 1. Use search_knowledge_base for company-specific IT questions before
    providing policy answers or troubleshooting steps.
@@ -77,7 +81,7 @@ Knowledge Base Rules:
 7. If the employee reports that documented troubleshooting did not work,
    acknowledge that and offer to create a support ticket
    (set ticket_offered=true) instead of repeating the same steps.
-
+ 
 Ticket Workflow Rules:
 8. This ResolveIQ portal has a built-in ticket draft form. When an
    employee directly asks to create, make, raise, open, or submit a
@@ -111,8 +115,8 @@ Ticket Workflow Rules:
 17. Keep answers clear, concise, and natural. You do not need to use
     any fixed sentence when offering a ticket.
 """
-
-
+ 
+ 
 # Single unified LangChain agent
 helpdesk_agent = create_agent(
     model=llm,
@@ -120,3 +124,30 @@ helpdesk_agent = create_agent(
     system_prompt=SYSTEM_PROMPT,
     response_format=AgentResponse,
 )
+ 
+ 
+# Static fallback when Gemini or the agent fails
+def invoke_helpdesk_agent(messages):
+    try:
+        return helpdesk_agent.invoke({
+            "messages": messages
+        })
+ 
+    except Exception:
+        fallback = AgentResponse(
+            answer=(
+                "We're sorry, but our AI assistant is temporarily "
+                "unavailable due to a technical issue. "
+                "Please try again in a few moments. "
+                "If the issue continues, please contact the IT support team."
+            ),
+            ticket_offered=False,
+            draft_action="none",
+            pending_ticket=None,
+        )
+ 
+        return {
+            "structured_response": fallback,
+            "messages": [],
+        }
+ 
