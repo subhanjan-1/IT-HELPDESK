@@ -1,0 +1,21 @@
+﻿Question No,Question,Expected Document IDs,Retrieved Document IDs,Relevant Found,Recall@5,Hit@5,Reciprocal Rank
+1,"An employee raised a critical issue, but nobody has responded yet. How can they determine when support should respond?",1,"11, 1, 4, 6, 1",1,1.0,1,0.5
+2,A support request has been pending for a long time. What process should be followed to move it forward?,1,"1, 1, 1, 8, 1",1,1.0,1,1.0
+3,My company laptop has become extremely slow and frequently shuts down. What should I do?,2,"2, 2, 2, 2, 2",2,1.0,1,1.0
+4,An employee needs a specialized application that is not installed on their computer. How should they obtain it?,3,"3, 3, 3, 3, 3",3,1.0,1,1.0
+5,"I am working from home and my internet works, but internal company applications are inaccessible. What should I check?",4,"7, 4, 4, 4, 4",4,1.0,1,0.5
+6,An employee is unable to complete the additional verification step during sign-in. What should they do?,5,"5, 5, 5, 5, 4",5,1.0,1,1.0
+7,A team accidentally deleted important project files. What options are available to recover the information?,6,"6, 6, 6, 6, 6",6,1.0,1,1.0
+8,Employees in one section of the office repeatedly lose connectivity while other areas work normally. What should they do?,7,"7, 7, 7, 7, 4",7,1.0,1,1.0
+9,I received a message asking me to urgently verify my credentials through an unfamiliar link. How should I respond?,8,"8, 8, 8, 8, 5",8,1.0,1,1.0
+10,A shared office printer accepts jobs but produces no output. What troubleshooting steps should be followed?,9,"9, 12, 9, 9, 9",9,1.0,1,1.0
+11,An employee wants to access corporate information using their personal smartphone. What conditions should be satisfied?,10,"10, 10, 10, 10, 10",10,1.0,1,1.0
+12,Several business-critical systems suddenly became unavailable to many employees. How should the incident be handled?,11,"4, 11, 11, 11, 11",11,1.0,1,0.5
+13,A new employee joins the organization tomorrow. What technology-related preparations should be completed?,12,"12, 12, 12, 12, 12",12,1.0,1,1.0
+14,A remote employee cannot access internal resources and is also unable to complete account verification. Which policies should be consulted?,"4, 5","4, 5, 4, 4, 4","4, 5",1.0,1,1.0
+15,An employee received a suspicious email on their personal phone used for work. Which security guidelines are relevant?,"10, 8","10, 10, 8, 8, 10","10, 8",1.0,1,1.0
+16,A company laptop is damaged and the employee needs a replacement urgently. Which policies explain the hardware process and support request handling?,"1, 2","2, 2, 2, 2, 2",2,0.5,1,1.0
+17,A newly joined employee needs access to approved software and company accounts. Which documents describe these requirements?,"12, 3, 5","8, 10, 12, 5, 5","12, 5",0.6667,1,0.3333
+18,An office-wide network failure is affecting multiple employees. Which documents explain network troubleshooting and major incident handling?,"11, 7","11, 11, 7, 7, 11","11, 7",1.0,1,1.0
+19,A departing employee has company data stored on a personal device. Which policies should guide the offboarding and data protection process?,"10, 12","10, 10, 12, 10, 10","10, 12",1.0,1,1.0
+20,A business-critical file was lost during a major system outage. Which procedures cover recovery and incident escalation?,"11, 6","11, 11, 6, 6, 11","11, 6",1.0,1,1.0

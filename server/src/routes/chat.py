@@ -300,16 +300,12 @@ def create_message(
                 raise RuntimeError("Ticket creation was unsuccessful")
 
             ticket = ticket_result["data"]
+ 
+        if draft_action == "submit":
             pending_ticket = None
             ticket_offered = False
-            answer = (
-                "Your support ticket has been created successfully!\n\n"
-                f"**Ticket ID:** #{ticket['ticket_id']}\n"
-                f"**Title:** {ticket['title']}\n"
-                f"**Category:** {ticket['category']}\n"
-                f"**Priority:** {ticket['priority']}\n"
-                f"**Status:** {ticket['status']}"
-            )
+            if not answer:
+                answer = "Submitting your support ticket now..."
         elif draft_action == "cancel":
             pending_ticket = None
             ticket_offered = False
