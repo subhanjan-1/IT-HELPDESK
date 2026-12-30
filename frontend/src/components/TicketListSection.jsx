@@ -62,11 +62,44 @@ const STATUS_DOTS = {
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20]
 
+const STATUS_RANK = {
+  Open: 1,
+  'In Progress': 2,
+  Hold: 3,
+  Resolved: 4,
+  Closed: 5,
+}
+
+const PRIORITY_RANK = {
+  Low: 1,
+  Medium: 2,
+  High: 3,
+}
+
+function SortIndicator({ active, order }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`ml-1 inline-flex text-[10px] leading-none ${
+        active ? 'text-[#0B1628]' : 'text-[#94A3B8]'
+      }`}
+    >
+      {active ? (order === 'asc' ? '↑' : '↓') : '↕'}
+    </span>
+  )
+}
+
 export function TicketListSection({
   tickets,
   title = 'User Tickets',
   isAdmin = false,
   updatingId = null,
+  sortBy: controlledSortBy,
+  sortOrder: controlledSortOrder,
+  onSortChange,
+  raisedByFilter = 'All',
+  raisedByOptions = [],
+  onRaisedByChange,
   onEditStatus,
   onViewTicket,
 }) {
@@ -77,8 +110,24 @@ export function TicketListSection({
   const [activeFilterTab, setActiveFilterTab] = useState('status')
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(5)
+  const [localSortBy, setLocalSortBy] = useState('created_at')
+  const [localSortOrder, setLocalSortOrder] = useState('desc')
   const filterRef = useRef(null)
   const userTicketNumbers = buildUserTicketNumberMap(tickets)
+
+  const sortBy = controlledSortBy ?? localSortBy
+  const sortOrder = controlledSortOrder ?? localSortOrder
+
+  const handleSort = (column) => {
+    const nextOrder = sortBy === column ? (sortOrder === 'asc' ? 'desc' : 'asc') : 'asc'
+    setCurrentPage(1)
+    if (onSortChange) {
+      onSortChange(column, nextOrder)
+    } else {
+      setLocalSortBy(column)
+      setLocalSortOrder(nextOrder)
+    }
+  }
 
   useEffect(() => {
     if (!filterOpen) return
@@ -98,10 +147,19 @@ export function TicketListSection({
     }
   }, [filterOpen])
 
+  const selectedRaisedByLabel =
+    raisedByOptions.find((u) => String(u.value) === String(raisedByFilter))?.label ||
+    `User #${raisedByFilter}`
+
   const activeFilters = [
-    statusFilter !== 'All' && { key: 'status', label: `Status: ${statusFilter}`, clear: () => setStatusFilter('All') },
-    priorityFilter !== 'All' && { key: 'priority', label: `Priority: ${priorityFilter}`, clear: () => setPriorityFilter('All') },
-    categoryFilter !== 'All' && { key: 'category', label: `Category: ${categoryFilter}`, clear: () => setCategoryFilter('All') },
+    statusFilter !== 'All' && { key: 'status', label: `Status: ${statusFilter}`, clear: () => { setStatusFilter('All'); setCurrentPage(1) } },
+    priorityFilter !== 'All' && { key: 'priority', label: `Priority: ${priorityFilter}`, clear: () => { setPriorityFilter('All'); setCurrentPage(1) } },
+    categoryFilter !== 'All' && { key: 'category', label: `Category: ${categoryFilter}`, clear: () => { setCategoryFilter('All'); setCurrentPage(1) } },
+    isAdmin && raisedByFilter !== 'All' && {
+      key: 'raised_by',
+      label: `Raised By: ${selectedRaisedByLabel}`,
+      clear: () => { onRaisedByChange?.('All'); setCurrentPage(1) },
+    },
   ].filter(Boolean)
 
   const hasActiveFilters = activeFilters.length > 0
@@ -110,6 +168,7 @@ export function TicketListSection({
     setStatusFilter('All')
     setPriorityFilter('All')
     setCategoryFilter('All')
+    if (isAdmin && onRaisedByChange) onRaisedByChange('All')
     setCurrentPage(1)
   }
 
@@ -118,7 +177,7 @@ export function TicketListSection({
       key: 'status',
       label: 'Status',
       value: statusFilter,
-      onChange: setStatusFilter,
+      onChange: (val) => { setStatusFilter(val); setCurrentPage(1) },
       options: FILTER_OPTIONS,
       allLabel: 'All Statuses',
       dots: STATUS_DOTS,
@@ -127,7 +186,7 @@ export function TicketListSection({
       key: 'priority',
       label: 'Priority',
       value: priorityFilter,
-      onChange: setPriorityFilter,
+      onChange: (val) => { setPriorityFilter(val); setCurrentPage(1) },
       options: PRIORITY_OPTIONS,
       allLabel: 'All Priorities',
       dots: PRIORITY_DOTS,
@@ -136,11 +195,27 @@ export function TicketListSection({
       key: 'category',
       label: 'Category',
       value: categoryFilter,
-      onChange: setCategoryFilter,
+      onChange: (val) => { setCategoryFilter(val); setCurrentPage(1) },
       options: CATEGORY_OPTIONS,
       allLabel: 'All Categories',
       dots: null,
     },
+    ...(isAdmin && raisedByOptions.length > 0
+      ? [
+          {
+            key: 'raised_by',
+            label: 'Raised By',
+            value: String(raisedByFilter),
+            onChange: (val) => { onRaisedByChange?.(val); setCurrentPage(1) },
+            options: ['All', ...raisedByOptions.map((u) => String(u.value))],
+            optionLabels: Object.fromEntries(
+              raisedByOptions.map((u) => [String(u.value), u.label])
+            ),
+            allLabel: 'All Users',
+            dots: null,
+          },
+        ]
+      : []),
   ]
 
   const currentGroup = filterGroups.find((g) => g.key === activeFilterTab) || filterGroups[0]
@@ -152,12 +227,29 @@ export function TicketListSection({
     return matchesStatus && matchesPriority && matchesCategory
   })
 
-  const totalPages = Math.max(1, Math.ceil(filteredTickets.length / pageSize))
+  const sortedTickets = onSortChange
+    ? filteredTickets
+    : [...filteredTickets].sort((a, b) => {
+        let cmp = 0
+        if (sortBy === 'ticket_id') {
+          cmp = a.ticket_id - b.ticket_id
+        } else if (sortBy === 'status') {
+          cmp = (STATUS_RANK[a.status] ?? 6) - (STATUS_RANK[b.status] ?? 6)
+        } else if (sortBy === 'priority') {
+          cmp = (PRIORITY_RANK[a.priority] ?? 4) - (PRIORITY_RANK[b.priority] ?? 4)
+        } else {
+          cmp = new Date(a.created_at) - new Date(b.created_at)
+        }
+        if (cmp === 0) cmp = a.ticket_id - b.ticket_id
+        return sortOrder === 'asc' ? cmp : -cmp
+      })
+
+  const totalPages = Math.max(1, Math.ceil(sortedTickets.length / pageSize))
   const safePage = Math.min(currentPage, totalPages)
   const startIndex = (safePage - 1) * pageSize
-  const paginatedTickets = filteredTickets.slice(startIndex, startIndex + pageSize)
-  const rangeStart = filteredTickets.length === 0 ? 0 : startIndex + 1
-  const rangeEnd = Math.min(startIndex + pageSize, filteredTickets.length)
+  const paginatedTickets = sortedTickets.slice(startIndex, startIndex + pageSize)
+  const rangeStart = sortedTickets.length === 0 ? 0 : startIndex + 1
+  const rangeEnd = Math.min(startIndex + pageSize, sortedTickets.length)
 
   return (
     <section className="rounded-2xl border border-[#E2E7EE] bg-white p-6 shadow-sm">
@@ -267,7 +359,11 @@ export function TicketListSection({
                           >
                             <span className="flex items-center gap-2">
                               {dot && <span className={`h-2 w-2 rounded-full ${dot}`} />}
-                              <span>{option === 'All' ? currentGroup.allLabel : option}</span>
+                              <span>
+                                {option === 'All'
+                                  ? currentGroup.allLabel
+                                  : currentGroup.optionLabels?.[option] || option}
+                              </span>
                             </span>
                             {selected && (
                               <svg
@@ -329,13 +425,49 @@ export function TicketListSection({
           <table className="min-w-full divide-y divide-[#E2E7EE] text-left">
             <thead className="bg-[#F5F7FA] text-[11px] font-semibold tracking-wider text-[#475D7A] uppercase">
               <tr>
-                <th className="px-4 py-3">ID</th>
+                <th className="px-4 py-3">
+                  <button
+                    type="button"
+                    onClick={() => handleSort('ticket_id')}
+                    className="inline-flex items-center font-semibold uppercase tracking-wider transition hover:text-[#0B1628]"
+                  >
+                    ID
+                    <SortIndicator active={sortBy === 'ticket_id'} order={sortOrder} />
+                  </button>
+                </th>
                 <th className="px-4 py-3">Title</th>
                 <th className="px-4 py-3">Category</th>
-                <th className="px-4 py-3">Priority</th>
+                <th className="px-4 py-3">
+                  <button
+                    type="button"
+                    onClick={() => handleSort('priority')}
+                    className="inline-flex items-center font-semibold uppercase tracking-wider transition hover:text-[#0B1628]"
+                  >
+                    Priority
+                    <SortIndicator active={sortBy === 'priority'} order={sortOrder} />
+                  </button>
+                </th>
                 <th className="px-4 py-3">Raised By</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Created</th>
+                <th className="px-4 py-3">
+                  <button
+                    type="button"
+                    onClick={() => handleSort('status')}
+                    className="inline-flex items-center font-semibold uppercase tracking-wider transition hover:text-[#0B1628]"
+                  >
+                    Status
+                    <SortIndicator active={sortBy === 'status'} order={sortOrder} />
+                  </button>
+                </th>
+                <th className="px-4 py-3 text-right">
+                  <button
+                    type="button"
+                    onClick={() => handleSort('created_at')}
+                    className="inline-flex items-center font-semibold uppercase tracking-wider transition hover:text-[#0B1628]"
+                  >
+                    Created
+                    <SortIndicator active={sortBy === 'created_at'} order={sortOrder} />
+                  </button>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E7EE] bg-white text-sm">
