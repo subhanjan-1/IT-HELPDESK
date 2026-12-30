@@ -32,6 +32,7 @@ from src.helper.rag_sources_ext import extract_rag_sources
 from src.guardrails.llm_guardrails import (
     MAX_QUERY_WORDS,
     contains_source_code,
+    contains_sensitive_information,
     is_query_valid,
 )
 
@@ -132,9 +133,21 @@ def create_message(
 
     # Run deterministic checks before loading history, parsing ticket drafts,
     # or calling the agent (which can call the LLM and RAG tools).
+    query_is_valid = is_query_valid(question)
+    has_sensitive_information = contains_sensitive_information(question)
+    has_source_code = contains_source_code(question)
+
     guardrail_message = None
     blocked_input_summary = None
-    if not is_query_valid(question):
+    if has_sensitive_information:
+        blocked_input_summary = (
+            "Message containing private contact or access details omitted."
+        )
+        guardrail_message = (
+            "Please remove any phone number, password, access token, API key, or "
+            "connection details, then send your IT question again."
+        )
+    elif not query_is_valid:
         if not question:
             blocked_input_summary = "Empty message blocked by input guardrail."
             guardrail_message = (
@@ -148,7 +161,7 @@ def create_message(
                 f"Your message is too long. Please keep it to "
                 f"{MAX_QUERY_WORDS} words or fewer."
             )
-    elif contains_source_code(question):
+    elif has_source_code:
         blocked_input_summary = "I sent a code snippet."
         guardrail_message = (
             "I can help troubleshoot the IT issue. Please tell me which app or "
@@ -211,6 +224,14 @@ def create_message(
     # 3. Load previous conversation history
     history = []
     for chat in sorted(session.chats, key=lambda item: item.id):
+        # Exclude any older sensitive or code-like messages as well, so content
+        # sent before these guardrails cannot re-enter the model as history.
+        if (
+            contains_sensitive_information(chat.chat_content)
+            or contains_source_code(chat.chat_content)
+        ):
+            continue
+
         history.append(
             {
                 "role": ("user" if chat.role == ChatRole.USER else "assistant"),
