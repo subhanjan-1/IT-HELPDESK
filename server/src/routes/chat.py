@@ -306,29 +306,11 @@ def create_message(
             pending_ticket = None
             ticket_offered = False
  
-        if draft_action == "submit" and draft_context is not None:
-            ticket_result = create_ticket_tool.invoke(
-                {
-                    "title": draft_context.title.strip(),
-                    "description": draft_context.description.strip(),
-                    "category": draft_context.category,
-                    "user_id": current_user.id,
-                }
-            )
-            if not ticket_result.get("success"):
-                raise RuntimeError("Ticket creation was unsuccessful")
- 
-            ticket = ticket_result["data"]
+        if draft_action == "submit":
             pending_ticket = None
             ticket_offered = False
-            answer = (
-                "Your support ticket has been created successfully!\n\n"
-                f"**Ticket ID:** #{ticket['ticket_id']}\n"
-                f"**Title:** {ticket['title']}\n"
-                f"**Category:** {ticket['category']}\n"
-                f"**Priority:** {ticket['priority']}\n"
-                f"**Status:** {ticket['status']}"
-            )
+            if not answer:
+                answer = "Submitting your support ticket now..."
         elif draft_action == "cancel":
             pending_ticket = None
             ticket_offered = False
