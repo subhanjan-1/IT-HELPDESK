@@ -6,7 +6,7 @@ python-dotenv
 PyJWT>=2.0,<3.0
 pwdlib[argon2]
 python-multipart
-
+langchain
 langchain-core
 langchain-text-splitters
 langchain-google-genai

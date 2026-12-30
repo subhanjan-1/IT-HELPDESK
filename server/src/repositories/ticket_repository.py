@@ -1,10 +1,38 @@
 import json
 
 from sqlalchemy import select, func, case, asc, desc
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
 from src.models.ticket_model import Ticket
 from src.schemas.ticket_schema import TicketCreate, TicketUpdate
+
+
+def _parse_image_urls(raw: str | None) -> list[str]:
+    if not raw or not raw.strip():
+        return []
+    text = raw.strip()
+    if text.startswith("["):
+        try:
+            parsed = json.loads(text)
+            if isinstance(parsed, list):
+                return [str(u).strip() for u in parsed if str(u).strip()]
+        except json.JSONDecodeError:
+            pass
+    return [text]
+
+
+def _merge_image_urls(existing_raw: str | None, new_urls: list[str]) -> str | None:
+    seen: list[str] = []
+    for url in [*_parse_image_urls(existing_raw), *new_urls]:
+        cleaned = url.strip()
+        if cleaned and cleaned not in seen:
+            seen.append(cleaned)
+    if not seen:
+        return None
+    if len(seen) == 1:
+        return seen[0]
+    return json.dumps(seen)
 
 
 class TicketRepository:
@@ -14,11 +42,18 @@ class TicketRepository:
 
     def create_ticket(self, data: TicketCreate, user_id: int) -> Ticket:
 
+        incoming_urls: list[str] = []
+        if data.image_url:
+            incoming_urls.append(data.image_url)
+        if data.image_urls:
+            incoming_urls.extend(data.image_urls)
+
         ticket = Ticket(
             title=data.title,
             description=data.description,
             category=data.category,
             priority=data.priority,
+            image_url=_merge_image_urls(None, incoming_urls),
             created_by=user_id,
             status="Open",
         )
@@ -127,6 +162,50 @@ class TicketRepository:
         for field, value in updates.items():
             setattr(ticket, field, value)
 
+        if data.status == "Hold" and data.resolution_notes and data.resolution_notes.strip():
+            note = data.resolution_notes.strip()
+            entry = f"\n\n[Admin Hold]: {note}"
+            combined = f"{ticket.description}{entry}"
+            ticket.description = combined[-1000:] if len(combined) > 1000 else combined
+
+        self.db.commit()
+        self.db.refresh(ticket)
+
+        return ticket
+
+    def respond_to_hold(
+        self,
+        ticket: Ticket,
+        response_text: str,
+        image_url: str | None = None,
+        image_urls: list[str] | None = None,
+    ) -> Ticket:
+
+        incoming_urls: list[str] = []
+        if image_url and image_url.strip():
+            incoming_urls.append(image_url.strip())
+        if image_urls:
+            incoming_urls.extend(u.strip() for u in image_urls if u and u.strip())
+
+        parts = []
+        cleaned = response_text.strip()
+        if cleaned:
+            parts.append(f"[User Reply]: {cleaned}")
+        for url in incoming_urls:
+            parts.append(f"[Image]: {url}")
+
+        if incoming_urls:
+            ticket.image_url = _merge_image_urls(ticket.image_url, incoming_urls)
+
+        entry = "\n\n" + "\n\n".join(parts)
+        updated_description = f"{ticket.description}{entry}"
+        ticket.description = (
+            updated_description[-1000:]
+            if len(updated_description) > 1000
+            else updated_description
+        )
+        ticket.status = "In Progress"
+
         self.db.commit()
         self.db.refresh(ticket)
 
@@ -145,6 +224,7 @@ class TicketRepository:
             "total": sum(counts.values()),
             "open": counts.get("Open", 0),
             "in_progress": counts.get("In Progress", 0),
+            "hold": counts.get("Hold", 0),
             "resolved": counts.get("Resolved", 0),
             "closed": counts.get("Closed", 0),
         }

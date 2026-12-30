@@ -1,4 +1,5 @@
 import logging
+import shutil
 from pathlib import Path
 from typing import Annotated
 
@@ -34,6 +35,23 @@ logger = logging.getLogger(__name__)
 
 ALLOWED_EXTENSIONS = {".pdf", ".txt"}
 MAX_FILE_SIZE = 10 * 1024 * 1024
+DOCS_DIR = Path(__file__).resolve().parents[2] / "docs"
+
+
+def save_local_document_copy(
+    file: UploadFile,
+    document_id: int,
+    filename: str,
+) -> Path:
+    DOCS_DIR.mkdir(parents=True, exist_ok=True)
+    local_path = DOCS_DIR / f"{document_id}_{filename}"
+
+    file.file.seek(0)
+    with local_path.open("wb") as local_file:
+        shutil.copyfileobj(file.file, local_file)
+    file.file.seek(0)
+
+    return local_path
 
 
 # Convert database document into API response
@@ -145,6 +163,12 @@ def upload_document(
             blob_details=blob_result,
         )
 
+        save_local_document_copy(
+            file=file,
+            document_id=document.document_id,
+            filename=filename,
+        )
+
         # 5. Automatically trigger RAG ingestion
         ingest_document(
             document_id=document.document_id,
@@ -213,6 +237,12 @@ def upload_document_without_indexing(
     try:
         file.file.seek(0)
         blob_result = upload_to_azure(file)
+
+        save_local_document_copy(
+            file=file,
+            document_id=document.document_id,
+            filename=filename,
+        )
 
         repository.update_blob_details(
             document=document,

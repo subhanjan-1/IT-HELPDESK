@@ -17,6 +17,7 @@ venv/
 .pytest_cache/
 .ruff_cache/
 server/.env
+server/docs/
 server/venv/
 server/database/*.sqlite
 server/database/chroma_db/
@@ -28,6 +29,10 @@ database/*.sqlite
 database/*.sqlite-shm
 database/*.sqlite-wal
 *.db
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3
 data/uploads/
 data/chroma_db/
 server/database/chroma_db/
@@ -53,4 +58,8 @@ server/database/*.sqlite
 server/database/*.sqlite-shm
 server/database/*.sqlite-wal
 server/database/
+
+
+# Local notes
+it_helpdesk_build_plan.md
 
