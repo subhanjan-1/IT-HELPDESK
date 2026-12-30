@@ -1,6 +1,6 @@
 import json
 import logging
-
+from src.callbacks.agent_callback import AgentCallback
 from fastapi import (
     APIRouter,
     Depends,
@@ -198,7 +198,8 @@ def create_message(
                         "content": user_turn_content,
                     }
                 ]
-            }
+            },
+            config={"callbacks": [AgentCallback()]},
         )
 
         structured = result.get("structured_response")
