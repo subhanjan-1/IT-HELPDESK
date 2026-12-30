@@ -60,6 +60,8 @@ const STATUS_DOTS = {
   Closed: 'bg-slate-400',
 }
 
+const PAGE_SIZE_OPTIONS = [5, 10, 20]
+
 export function TicketListSection({
   tickets,
   title = 'User Tickets',
@@ -73,6 +75,8 @@ export function TicketListSection({
   const [categoryFilter, setCategoryFilter] = useState('All')
   const [filterOpen, setFilterOpen] = useState(false)
   const [activeFilterTab, setActiveFilterTab] = useState('status')
+  const [currentPage, setCurrentPage] = useState(1)
+  const [pageSize, setPageSize] = useState(5)
   const filterRef = useRef(null)
   const userTicketNumbers = buildUserTicketNumberMap(tickets)
 
@@ -106,6 +110,7 @@ export function TicketListSection({
     setStatusFilter('All')
     setPriorityFilter('All')
     setCategoryFilter('All')
+    setCurrentPage(1)
   }
 
   const filterGroups = [
@@ -146,6 +151,13 @@ export function TicketListSection({
     const matchesCategory = categoryFilter === 'All' || ticket.category === categoryFilter
     return matchesStatus && matchesPriority && matchesCategory
   })
+
+  const totalPages = Math.max(1, Math.ceil(filteredTickets.length / pageSize))
+  const safePage = Math.min(currentPage, totalPages)
+  const startIndex = (safePage - 1) * pageSize
+  const paginatedTickets = filteredTickets.slice(startIndex, startIndex + pageSize)
+  const rangeStart = filteredTickets.length === 0 ? 0 : startIndex + 1
+  const rangeEnd = Math.min(startIndex + pageSize, filteredTickets.length)
 
   return (
     <section className="rounded-2xl border border-[#E2E7EE] bg-white p-6 shadow-sm">
@@ -327,7 +339,7 @@ export function TicketListSection({
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E7EE] bg-white text-sm">
-              {filteredTickets.map((ticket) => {
+              {paginatedTickets.map((ticket) => {
                 const displayNumber = isAdmin
                   ? ticket.ticket_id
                   : (userTicketNumbers.get(ticket.ticket_id) ?? ticket.ticket_id)
@@ -409,6 +421,73 @@ export function TicketListSection({
               })}
             </tbody>
           </table>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E7EE] bg-[#F8FAFC] px-4 py-3 text-xs text-[#475D7A]">
+            <div className="flex flex-wrap items-center gap-3">
+              <span>
+                Showing <strong className="text-[#0B1628]">{rangeStart}</strong>–
+                <strong className="text-[#0B1628]">{rangeEnd}</strong> of{' '}
+                <strong className="text-[#0B1628]">{filteredTickets.length}</strong>
+              </span>
+              <label className="inline-flex items-center gap-1.5">
+                <span className="text-[#64748B]">Rows:</span>
+                <select
+                  aria-label="Rows per page"
+                  value={pageSize}
+                  onChange={(e) => {
+                    setPageSize(Number(e.target.value))
+                    setCurrentPage(1)
+                  }}
+                  className="rounded-lg border border-[#CBD5E1] bg-white px-2 py-1 text-xs font-semibold text-[#0B1628] outline-none focus:border-[#1B3A63]"
+                >
+                  {PAGE_SIZE_OPTIONS.map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={safePage === 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-semibold text-[#0B1628] transition hover:bg-[#F1F5F9] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Prev
+              </button>
+
+              {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((page) => {
+                const active = page === safePage
+                return (
+                  <button
+                    key={page}
+                    type="button"
+                    onClick={() => setCurrentPage(page)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`h-7 min-w-7 rounded-lg px-2 text-xs font-semibold transition ${
+                      active
+                        ? 'bg-[#0B1628] text-white shadow-xs'
+                        : 'border border-[#E2E7EE] bg-white text-[#475D7A] hover:border-[#CBD5E1] hover:text-[#0B1628]'
+                    }`}
+                  >
+                    {page}
+                  </button>
+                )
+              })}
+
+              <button
+                type="button"
+                disabled={safePage === totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-semibold text-[#0B1628] transition hover:bg-[#F1F5F9] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </section>
