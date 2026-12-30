@@ -129,8 +129,7 @@ export function ChatMessage({ message, isLatest = false, onCreateTicket }) {
     isLatest &&
     !isUser &&
     !isTyping &&
-    typeof message.text === 'string' &&
-    message.text.trim().endsWith('Would you like me to create a support ticket?')
+    Boolean(message.ticket_offered)
 
   const handleCopy = async () => {
     try {
