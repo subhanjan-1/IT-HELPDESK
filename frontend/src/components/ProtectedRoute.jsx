@@ -27,3 +27,22 @@ export function ProtectedRoute({ allowedRoles, children }) {
 
   return children
 }
+
+export function GuestRoute({ children }) {
+  const { user, isAuthenticated, loading } = useAuth()
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white text-sm text-[#475D7A]">
+        Checking session...
+      </div>
+    )
+  }
+
+  if (isAuthenticated) {
+    const targetPath = user?.role === 'admin' ? '/admin' : '/home'
+    return <Navigate to={targetPath} replace />
+  }
+
+  return children
+}

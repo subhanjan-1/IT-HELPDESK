@@ -13,7 +13,7 @@ export function CreateTicketModal({
   modalTitle = 'Create Support Ticket',
   modalSubtitle = 'Describe your issue and our IT team will follow up.',
   submitLabel = 'Submit Ticket',
-  hidePriority = false,
+  hidePriority = true,
 }) {
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState(CATEGORIES[0])
@@ -99,7 +99,7 @@ export function CreateTicketModal({
       await onSubmit({
         title: trimmedTitle,
         category,
-        priority,
+        ...(hidePriority ? {} : { priority }),
         description: trimmedDescription,
         imageFiles: images.map((item) => item.file),
       })

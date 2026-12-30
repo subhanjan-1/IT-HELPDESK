@@ -352,6 +352,7 @@ export function UserDashboard() {
         onClose={() => setTicketModalOpen(false)}
         onSubmit={handleCreateTicket}
         submitting={submittingTicket}
+        hidePriority
       />
 
       {selectedTicket && (() => {
