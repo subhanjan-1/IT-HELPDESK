@@ -139,7 +139,7 @@ def invoke_helpdesk_agent(messages):
                 "We're sorry, but our AI assistant is temporarily "
                 "unavailable due to a technical issue. "
                 "Please try again in a few moments. "
-                "If the issue continues, please contact the IT support team."
+                "If the issue continues, please contact the IT support team. Create a ticket manually"
             ),
             ticket_offered=False,
             draft_action="none",
