@@ -487,7 +487,7 @@ export function HomePage() {
                   />
                 ))
               )}
-              {pendingTicket && pendingTicket.sessionId === activeId && (
+              {!sending && pendingTicket && pendingTicket.sessionId === activeId && (
                 <InlineTicketCard
                   key={`${pendingTicket.sessionId}-${draftVersion}`}
                   proposal={pendingTicket}
