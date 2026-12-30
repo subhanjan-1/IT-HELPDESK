@@ -124,17 +124,35 @@ def track_ticket(
 @router.get(
     "",
     response_model=ApiResponse[list[TicketResponse]],
-    summary="ADMIN - View All Tickets / Filter Tickets",
+    summary="ADMIN - View, Filter and Sort Tickets",
     tags=["Admin Tickets"],
 )
 def get_all_tickets(
     status_filter: Literal[
         "Open", "In Progress", "Resolved", "Closed"
     ] | None = None,
-    priority: Literal["Low", "Medium", "High"] | None = None,
+
+    priority: Literal[
+        "Low", "Medium", "High"
+    ] | None = None,
+
     category: Literal[
         "Hardware", "Software", "Network", "Other"
     ] | None = None,
+
+    raised_by: int | None = None,
+
+    sort_by: Literal[
+        "ticket_id",
+        "status",
+        "priority",
+        "created_at",
+    ] = "created_at",
+
+    sort_order: Literal[
+        "asc", "desc"
+    ] = "desc",
+
     admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
@@ -145,6 +163,9 @@ def get_all_tickets(
         status=status_filter,
         priority=priority,
         category=category,
+        raised_by=raised_by,
+        sort_by=sort_by,
+        sort_order=sort_order,
     )
 
     return ApiResponse(
@@ -155,7 +176,6 @@ def get_all_tickets(
             for ticket in tickets
         ],
     )
-
 
 # ADMIN: TICKET DASHBOARD
 
