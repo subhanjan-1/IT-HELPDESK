@@ -3,7 +3,7 @@ import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from '../utils/ticketImages'
 
 const CATEGORIES = ['Hardware', 'Software', 'Network', 'Other']
 
-export function InlineTicketCard({ proposal, onSend, onChange, onCancel, submitting = false }) {
+export function InlineTicketCard({ proposal, onSend, onChange, onImagesChange, onCancel, submitting = false }) {
   const [title, setTitle] = useState(proposal?.title || '')
   const [category, setCategory] = useState(
     CATEGORIES.includes(proposal?.category) ? proposal.category : 'Other'
@@ -32,7 +32,11 @@ export function InlineTicketCard({ proposal, onSend, onChange, onCancel, submitt
 
     if (valid.length > 0) {
       if (valid.length === selected.length) setError('')
-      setImages((prev) => [...prev, ...valid])
+      setImages((prev) => {
+        const next = [...prev, ...valid]
+        onImagesChange?.(next.map((item) => item.file))
+        return next
+      })
     }
   }
 
@@ -40,7 +44,9 @@ export function InlineTicketCard({ proposal, onSend, onChange, onCancel, submitt
     setImages((prev) => {
       const target = prev[index]
       if (target) URL.revokeObjectURL(target.preview)
-      return prev.filter((_, idx) => idx !== index)
+      const next = prev.filter((_, idx) => idx !== index)
+      onImagesChange?.(next.map((item) => item.file))
+      return next
     })
   }
 
