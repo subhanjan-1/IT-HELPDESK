@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { ProtectedRoute } from './components/ProtectedRoute'
+import { GuestRoute, ProtectedRoute } from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
 import { AdminDashboard } from './pages/AdminDashboard'
 import { DocumentsPage } from './pages/DocumentsPage'
@@ -14,9 +14,30 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="/login" element={<LoginPage role="user" />} />
-          <Route path="/admin/login" element={<LoginPage role="admin" />} />
-          <Route path="/register" element={<RegisterPage />} />
+          <Route
+            path="/login"
+            element={
+              <GuestRoute>
+                <LoginPage role="user" />
+              </GuestRoute>
+            }
+          />
+          <Route
+            path="/admin/login"
+            element={
+              <GuestRoute>
+                <LoginPage role="admin" />
+              </GuestRoute>
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <GuestRoute>
+                <RegisterPage />
+              </GuestRoute>
+            }
+          />
 
           <Route
             path="/home"
