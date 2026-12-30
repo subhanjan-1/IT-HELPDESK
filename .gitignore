@@ -31,7 +31,7 @@ database/*.sqlite-wal
 data/uploads/
 data/chroma_db/
 server/database/chroma_db/
-
+/server/docs/
 # IDE & OS
 .vscode/
 .idea/
