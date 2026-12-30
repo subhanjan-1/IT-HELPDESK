@@ -3,7 +3,7 @@ import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from '../utils/ticketImages'
 
 const CATEGORIES = ['Hardware', 'Software', 'Network', 'Other']
 
-export function InlineTicketCard({ proposal, onSend, onCancel, submitting = false }) {
+export function InlineTicketCard({ proposal, onSend, onChange, onCancel, submitting = false }) {
   const [title, setTitle] = useState(proposal?.title || '')
   const [category, setCategory] = useState(
     CATEGORIES.includes(proposal?.category) ? proposal.category : 'Other'
@@ -103,7 +103,11 @@ export function InlineTicketCard({ proposal, onSend, onCancel, submitting = fals
                 maxLength={255}
                 disabled={submitting}
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value
+                  setTitle(next)
+                  onChange?.({ title: next, description, category })
+                }}
                 className="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1.5 text-xs text-[#0B1628] outline-none transition focus:border-[#1B3A63] focus:bg-white disabled:opacity-60"
               />
             </div>
@@ -115,7 +119,11 @@ export function InlineTicketCard({ proposal, onSend, onCancel, submitting = fals
               <select
                 disabled={submitting}
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value
+                  setCategory(next)
+                  onChange?.({ title, description, category: next })
+                }}
                 className="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1.5 text-xs text-[#0B1628] outline-none transition focus:border-[#1B3A63] focus:bg-white disabled:opacity-60"
               >
                 {CATEGORIES.map((item) => (
@@ -138,7 +146,11 @@ export function InlineTicketCard({ proposal, onSend, onCancel, submitting = fals
               rows={3}
               disabled={submitting}
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value
+                setDescription(next)
+                onChange?.({ title, description: next, category })
+              }}
               className="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1.5 text-xs text-[#0B1628] outline-none transition focus:border-[#1B3A63] focus:bg-white disabled:opacity-60"
             />
           </div>
