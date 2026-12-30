@@ -29,6 +29,11 @@ from src.agent.helpdesk_agent import helpdesk_agent
 from src.tools.tickets_tools import create_ticket_tool
 from src.routes.user import get_current_user
 from src.helper.rag_sources_ext import extract_rag_sources
+from src.guardrails.llm_guardrails import (
+    MAX_QUERY_WORDS,
+    contains_source_code,
+    is_query_valid,
+)
 
 
 router = APIRouter(
@@ -125,10 +130,70 @@ def create_message(
 
     question = chat_content.strip()
 
-    if not question:
-        raise HTTPException(
-            status_code=400,
-            detail="Message cannot be empty",
+    # Run deterministic checks before loading history, parsing ticket drafts,
+    # or calling the agent (which can call the LLM and RAG tools).
+    guardrail_message = None
+    blocked_input_summary = None
+    if not is_query_valid(question):
+        if not question:
+            blocked_input_summary = "Empty message blocked by input guardrail."
+            guardrail_message = (
+                "Please enter a message so I can help with your IT request."
+            )
+        else:
+            blocked_input_summary = (
+                f"Message blocked because it exceeded {MAX_QUERY_WORDS} words."
+            )
+            guardrail_message = (
+                f"Your message is too long. Please keep it to "
+                f"{MAX_QUERY_WORDS} words or fewer."
+            )
+    elif contains_source_code(question):
+        blocked_input_summary = "I sent a code snippet."
+        guardrail_message = (
+            "I can help troubleshoot the IT issue. Please tell me which app or "
+            "device is affected, what you were trying to do, and what happened."
+        )
+
+    if guardrail_message is not None:
+        try:
+            user_message = repository.create_chat(
+                session_id=session_id,
+                user_id=current_user.id,
+                # Keep blocked content out of stored history so it cannot be
+                # sent to the LLM as context in a later turn.
+                content=blocked_input_summary,
+                role=ChatRole.USER,
+            )
+            ai_message = repository.create_chat(
+                session_id=session_id,
+                user_id=current_user.id,
+                content=guardrail_message,
+                role=ChatRole.AI,
+            )
+        except Exception:
+            db.rollback()
+            logger.exception(
+                "Failed to save guardrail response for session %s",
+                session_id,
+            )
+            raise HTTPException(
+                status_code=500,
+                detail="Failed to save chat response",
+            )
+
+        return ChatMessageResponse(
+            # Echo the user's original input in this response, while keeping
+            # only the safe placeholder in persisted chat history.
+            user_message=ChatResponse.model_validate(user_message).model_copy(
+                update={"chat_content": question}
+            ),
+            ai_message=ChatResponse.model_validate(ai_message),
+            sources=[],
+            pending_ticket=None,
+            ticket_offered=False,
+            draft_action="none",
+            ticket=None,
         )
 
     # 2. Parse optional authoritative ticket draft from frontend
