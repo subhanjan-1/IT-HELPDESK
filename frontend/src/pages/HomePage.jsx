@@ -13,6 +13,13 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:808
   ''
 )
 
+const QUICK_TOPICS = [
+  'Connect to VPN',
+  'Fix Wi-Fi issue',
+  'Request software license',
+  'Enroll phone in MDM',
+]
+
 const WELCOME_MESSAGE = {
   id: 'welcome',
   sender: 'assistant',
@@ -90,8 +97,7 @@ export function HomePage() {
   const bottomRef = useRef(null)
 
   const activeChat = conversations.find((chat) => chat.id === activeId) || null
-  const displayedMessages =
-    activeChat?.messages?.length > 0 ? activeChat.messages : [WELCOME_MESSAGE]
+  const displayedMessages = [WELCOME_MESSAGE, ...(activeChat?.messages || [])]
 
   const showToast = useCallback((message, type = 'success') => {
     setToast({ message, type })
@@ -467,7 +473,6 @@ export function HomePage() {
           onSelectConversation={handleSelectConversation}
           onDeleteConversation={handleDeleteConversation}
           onNewChat={handleNewChat}
-          onQuickPrompt={handleSend}
           loading={loadingSessions}
           disabled={sending}
         />
@@ -487,7 +492,7 @@ export function HomePage() {
                   />
                 ))
               )}
-              {pendingTicket && pendingTicket.sessionId === activeId && (
+              {!sending && pendingTicket && pendingTicket.sessionId === activeId && (
                 <InlineTicketCard
                   key={`${pendingTicket.sessionId}-${draftVersion}`}
                   proposal={pendingTicket}
@@ -516,6 +521,20 @@ export function HomePage() {
 
           <div className="border-t border-[#E2E7EE]/80 bg-white/70 px-4 py-2.5 backdrop-blur-xs sm:px-6">
             <div className="mx-auto w-full max-w-5xl">
+              {!loadingMessages && !sending && !(activeChat?.messages?.length > 0) && (
+                <div className="mb-2.5 flex flex-nowrap items-center justify-center gap-2 overflow-x-auto">
+                  {QUICK_TOPICS.map((topic) => (
+                    <button
+                      key={topic}
+                      type="button"
+                      onClick={() => handleSend(topic)}
+                      className="shrink-0 whitespace-nowrap rounded-full border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-xs font-medium text-[#1B3A63] shadow-2xs transition hover:border-[#1B3A63] hover:bg-[#0B1628] hover:text-white"
+                    >
+                      {topic}
+                    </button>
+                  ))}
+                </div>
+              )}
               <ChatInput onSend={handleSend} disabled={sending || loadingMessages} />
               <p className="mt-1.5 text-center text-[10.5px] tracking-wide text-[#94A3B8]">
                 ResolveIQ · Grounded in approved IT policy documents
