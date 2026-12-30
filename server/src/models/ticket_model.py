@@ -70,3 +70,9 @@ class Ticket(Base):
     )
 
     creator = relationship("User")
+    logs = relationship(
+        "TicketLog",
+        back_populates="ticket",
+        cascade="all, delete-orphan",
+        order_by="TicketLog.created_at.asc(), TicketLog.log_id.asc()",
+    )
