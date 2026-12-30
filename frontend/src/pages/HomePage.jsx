@@ -13,6 +13,13 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:808
   ''
 )
 
+const QUICK_TOPICS = [
+  'Connect to VPN',
+  'Fix Wi-Fi issue',
+  'Request software license',
+  'Enroll phone in MDM',
+]
+
 const WELCOME_MESSAGE = {
   id: 'welcome',
   sender: 'assistant',
@@ -85,13 +92,13 @@ export function HomePage() {
   const [submittingTicket, setSubmittingTicket] = useState(false)
   const [pendingTicket, setPendingTicket] = useState(null)
   const [draftVersion, setDraftVersion] = useState(0)
+  const draftImageFilesRef = useRef([])
   const [toast, setToast] = useState(null)
   const toastTimerRef = useRef(null)
   const bottomRef = useRef(null)
 
   const activeChat = conversations.find((chat) => chat.id === activeId) || null
-  const displayedMessages =
-    activeChat?.messages?.length > 0 ? activeChat.messages : [WELCOME_MESSAGE]
+  const displayedMessages = [WELCOME_MESSAGE, ...(activeChat?.messages || [])]
 
   const showToast = useCallback((message, type = 'success') => {
     setToast({ message, type })
@@ -194,6 +201,7 @@ export function HomePage() {
   const handleSelectConversation = (sessionId) => {
     setActiveId(sessionId)
     setPendingTicket(loadStoredDraft(sessionId))
+    draftImageFilesRef.current = []
     const target = conversations.find((chat) => chat.id === sessionId)
     if (target && !target.loaded) {
       loadSessionMessages(sessionId)
@@ -356,17 +364,16 @@ export function HomePage() {
         })
       )
 
-      if (body.draft_action === 'submit' && body.ticket) {
-        setPendingTicket(null)
-        saveStoredDraft(sessionId, null)
-        showToast(
-          body.ticket.ticket_id
-            ? `Ticket #${body.ticket.ticket_id} created — visible in My Tickets.`
-            : 'Ticket created — visible in My Tickets.',
-          'success'
-        )
+      if (body.draft_action === 'submit' && activeDraft) {
+        await handleCreateTicket({
+          title: activeDraft.title,
+          description: activeDraft.description,
+          category: activeDraft.category,
+          imageFiles: draftImageFilesRef.current,
+        })
       } else if (body.draft_action === 'cancel') {
         setPendingTicket(null)
+        draftImageFilesRef.current = []
         saveStoredDraft(sessionId, null)
       } else if (body.pending_ticket) {
         const nextDraft = { ...body.pending_ticket, sessionId }
@@ -439,6 +446,7 @@ export function HomePage() {
 
       const createdId = body?.ticket?.ticket_id
       setPendingTicket(null)
+      draftImageFilesRef.current = []
       saveStoredDraft(sessionId, null)
       showToast(
         createdId
@@ -467,7 +475,6 @@ export function HomePage() {
           onSelectConversation={handleSelectConversation}
           onDeleteConversation={handleDeleteConversation}
           onNewChat={handleNewChat}
-          onQuickPrompt={handleSend}
           loading={loadingSessions}
           disabled={sending}
         />
@@ -487,14 +494,18 @@ export function HomePage() {
                   />
                 ))
               )}
-              {pendingTicket && pendingTicket.sessionId === activeId && (
+              {!sending && pendingTicket && pendingTicket.sessionId === activeId && (
                 <InlineTicketCard
                   key={`${pendingTicket.sessionId}-${draftVersion}`}
                   proposal={pendingTicket}
                   onSend={handleCreateTicket}
                   onChange={handleDraftChange}
+                  onImagesChange={(files) => {
+                    draftImageFilesRef.current = files
+                  }}
                   onCancel={() => {
                     setPendingTicket(null)
+                    draftImageFilesRef.current = []
                     saveStoredDraft(activeId, null)
                   }}
                   submitting={submittingTicket}
@@ -516,6 +527,20 @@ export function HomePage() {
 
           <div className="border-t border-[#E2E7EE]/80 bg-white/70 px-4 py-2.5 backdrop-blur-xs sm:px-6">
             <div className="mx-auto w-full max-w-5xl">
+              {!loadingMessages && !sending && !(activeChat?.messages?.length > 0) && (
+                <div className="mb-2.5 flex flex-nowrap items-center justify-center gap-2 overflow-x-auto">
+                  {QUICK_TOPICS.map((topic) => (
+                    <button
+                      key={topic}
+                      type="button"
+                      onClick={() => handleSend(topic)}
+                      className="shrink-0 whitespace-nowrap rounded-full border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-xs font-medium text-[#1B3A63] shadow-2xs transition hover:border-[#1B3A63] hover:bg-[#0B1628] hover:text-white"
+                    >
+                      {topic}
+                    </button>
+                  ))}
+                </div>
+              )}
               <ChatInput onSend={handleSend} disabled={sending || loadingMessages} />
               <p className="mt-1.5 text-center text-[10.5px] tracking-wide text-[#94A3B8]">
                 ResolveIQ · Grounded in approved IT policy documents

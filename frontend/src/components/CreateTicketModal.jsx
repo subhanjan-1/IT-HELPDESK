@@ -13,7 +13,7 @@ export function CreateTicketModal({
   modalTitle = 'Create Support Ticket',
   modalSubtitle = 'Describe your issue and our IT team will follow up.',
   submitLabel = 'Submit Ticket',
-  hidePriority = false,
+  hidePriority = true,
 }) {
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState(CATEGORIES[0])
@@ -99,7 +99,7 @@ export function CreateTicketModal({
       await onSubmit({
         title: trimmedTitle,
         category,
-        priority,
+        ...(hidePriority ? {} : { priority }),
         description: trimmedDescription,
         imageFiles: images.map((item) => item.file),
       })
@@ -122,7 +122,7 @@ export function CreateTicketModal({
       aria-modal="true"
       aria-labelledby="create-ticket-title"
     >
-      <div className="w-full max-w-md rounded-2xl border border-[#E2E7EE] bg-white p-6 shadow-2xl">
+      <div className="w-full max-w-xl rounded-2xl border border-[#E2E7EE] bg-white p-6 shadow-2xl">
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <h2 id="create-ticket-title" className="text-lg font-semibold text-[#0B1628]">

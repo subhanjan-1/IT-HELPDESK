@@ -276,7 +276,7 @@ export function UserDashboard() {
     <div className="flex min-h-screen flex-col bg-gradient-to-br from-[#07101F] via-[#0B1628] to-[#1B3A63] text-[#0B1628]">
       <Navbar variant="dark" />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-5 py-8">
+      <main className="mx-auto w-full max-w-[1400px] flex-1 space-y-6 px-6 py-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-white">My Tickets</h1>
@@ -352,6 +352,7 @@ export function UserDashboard() {
         onClose={() => setTicketModalOpen(false)}
         onSubmit={handleCreateTicket}
         submitting={submittingTicket}
+        hidePriority
       />
 
       {selectedTicket && (() => {
@@ -398,7 +399,7 @@ export function UserDashboard() {
             role="dialog"
             aria-modal="true"
           >
-            <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-white/15 bg-white shadow-2xl">
+            <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-white shadow-2xl">
               <div className="shrink-0 bg-gradient-to-r from-[#07101F] via-[#0B1628] to-[#1B3A63] px-6 py-5 text-white">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
@@ -407,16 +408,14 @@ export function UserDashboard() {
                         Ticket #{selectedTicket.display_ticket_number ?? selectedTicket.ticket_id}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                          isOnHold
-                            ? 'bg-purple-500/25 text-purple-200 ring-1 ring-purple-300/40'
-                            : 'bg-white/10 text-[#E2E8F0]'
-                        }`}
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${isOnHold
+                          ? 'bg-purple-500/25 text-purple-200 ring-1 ring-purple-300/40'
+                          : 'bg-white/10 text-[#E2E8F0]'
+                          }`}
                       >
                         <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            STEP_COLORS[selectedTicket.status] || 'bg-white'
-                          }`}
+                          className={`h-1.5 w-1.5 rounded-full ${STEP_COLORS[selectedTicket.status] || 'bg-white'
+                            }`}
                         />
                         {selectedTicket.status}
                       </span>
@@ -459,7 +458,7 @@ export function UserDashboard() {
                 )}
               </div>
 
-              <div className="flex-1 space-y-4 overflow-y-auto p-5">
+              <div className="flex-1 space-y-4 overflow-y-auto p-6">
                 <div>
                   <div className="mb-2.5 flex items-center justify-between gap-2">
                     <p className="text-[11px] font-semibold tracking-wider text-[#64748B] uppercase">
@@ -469,16 +468,14 @@ export function UserDashboard() {
                       <button
                         type="button"
                         onClick={() => setActiveStatusTab('Hold')}
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-semibold transition ${
-                          viewingStep === 'Hold'
-                            ? 'border-purple-600 bg-purple-600 text-white shadow-xs'
-                            : 'border-purple-200 bg-purple-50 text-purple-700 hover:border-purple-400'
-                        }`}
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-semibold transition ${viewingStep === 'Hold'
+                          ? 'border-purple-600 bg-purple-600 text-white shadow-xs'
+                          : 'border-purple-200 bg-purple-50 text-purple-700 hover:border-purple-400'
+                          }`}
                       >
                         <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            viewingStep === 'Hold' ? 'bg-white' : 'bg-purple-500'
-                          }`}
+                          className={`h-1.5 w-1.5 rounded-full ${viewingStep === 'Hold' ? 'bg-white' : 'bg-purple-500'
+                            }`}
                         />
                         {isOnHold ? 'On Hold · Reply Needed' : 'Hold History'}
                       </button>
@@ -502,21 +499,19 @@ export function UserDashboard() {
                           type="button"
                           disabled={!completed}
                           onClick={() => completed && setActiveStatusTab(step)}
-                          className={`rounded-lg px-1 py-1.5 text-center transition ${
-                            completed
-                              ? 'cursor-pointer hover:bg-[#F5F7FA]'
-                              : 'cursor-not-allowed opacity-55'
-                          } ${isSelected ? 'bg-[#F1F5F9] ring-1 ring-[#1B3A63]/25' : ''}`}
+                          className={`rounded-lg px-1 py-1.5 text-center transition ${completed
+                            ? 'cursor-pointer hover:bg-[#F5F7FA]'
+                            : 'cursor-not-allowed opacity-55'
+                            } ${isSelected ? 'bg-[#F1F5F9] ring-1 ring-[#1B3A63]/25' : ''}`}
                         >
                           <div className={`mx-auto mb-1.5 h-2 rounded-full transition ${barColor}`} />
                           <span
-                            className={`block text-[11px] leading-tight ${
-                              isSelected
-                                ? 'font-bold text-[#0B1628]'
-                                : completed
-                                  ? 'font-medium text-[#1B3A63]'
-                                  : 'text-[#94A3B8]'
-                            }`}
+                            className={`block text-[11px] leading-tight ${isSelected
+                              ? 'font-bold text-[#0B1628]'
+                              : completed
+                                ? 'font-medium text-[#1B3A63]'
+                                : 'text-[#94A3B8]'
+                              }`}
                           >
                             {step}
                           </span>
@@ -581,17 +576,16 @@ export function UserDashboard() {
                         </span>
                       </div>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                          isOnHold
-                            ? 'bg-purple-100 text-purple-700'
-                            : 'bg-emerald-50 text-emerald-700'
-                        }`}
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${isOnHold
+                          ? 'bg-purple-100 text-purple-700'
+                          : 'bg-emerald-50 text-emerald-700'
+                          }`}
                       >
                         {isOnHold ? 'Awaiting Your Reply' : 'Resumed'}
                       </span>
                     </div>
 
-                    <div className="max-h-48 space-y-2.5 overflow-y-auto p-3.5">
+                    <div className="max-h-64 space-y-2.5 overflow-y-auto p-4">
                       {threadMessages.length === 0 ? (
                         <p className="py-2 text-center text-[11px] text-[#64748B]">
                           IT Support placed this ticket on hold and requested more details.
@@ -602,9 +596,8 @@ export function UserDashboard() {
                           return (
                             <div
                               key={idx}
-                              className={`flex items-end gap-2 ${
-                                isUserMsg ? 'justify-end' : 'justify-start'
-                              }`}
+                              className={`flex items-end gap-2 ${isUserMsg ? 'justify-end' : 'justify-start'
+                                }`}
                             >
                               {!isUserMsg && (
                                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-purple-600 text-[9px] font-bold text-white">
@@ -612,16 +605,14 @@ export function UserDashboard() {
                                 </span>
                               )}
                               <div
-                                className={`max-w-[82%] rounded-2xl px-3 py-2 text-xs leading-relaxed ${
-                                  isUserMsg
-                                    ? 'rounded-br-sm bg-gradient-to-br from-[#0B1628] to-[#1B3A63] text-white'
-                                    : 'rounded-bl-sm border border-purple-200 bg-white text-[#1E293B] shadow-2xs'
-                                }`}
+                                className={`max-w-[82%] rounded-2xl px-3 py-2 text-xs leading-relaxed ${isUserMsg
+                                  ? 'rounded-br-sm bg-gradient-to-br from-[#0B1628] to-[#1B3A63] text-white'
+                                  : 'rounded-bl-sm border border-purple-200 bg-white text-[#1E293B] shadow-2xs'
+                                  }`}
                               >
                                 <p
-                                  className={`mb-0.5 text-[9.5px] font-semibold ${
-                                    isUserMsg ? 'text-white/70' : 'text-purple-700'
-                                  }`}
+                                  className={`mb-0.5 text-[9.5px] font-semibold ${isUserMsg ? 'text-white/70' : 'text-purple-700'
+                                    }`}
                                 >
                                   {isUserMsg ? 'You' : 'IT Support'}
                                 </p>
@@ -738,10 +729,9 @@ export function UserDashboard() {
                   <div className="rounded-xl border border-[#E2E7EE] bg-[#F5F7FA] p-2.5">
                     <p className="text-[10.5px] font-medium text-[#64748B]">Priority</p>
                     <span
-                      className={`mt-0.5 inline-flex rounded-full border px-2 py-0.5 text-[10.5px] font-semibold ${
-                        PRIORITY_STYLES[selectedTicket.priority] ||
+                      className={`mt-0.5 inline-flex rounded-full border px-2 py-0.5 text-[10.5px] font-semibold ${PRIORITY_STYLES[selectedTicket.priority] ||
                         'border-[#E2E7EE] bg-white text-[#475D7A]'
-                      }`}
+                        }`}
                     >
                       {selectedTicket.priority}
                     </span>
@@ -778,16 +768,14 @@ export function UserDashboard() {
       {toast && (
         <div
           role="status"
-          className={`fixed right-5 bottom-5 z-50 flex items-center gap-3 rounded-xl border px-4 py-3 text-xs font-semibold shadow-xl ${
-            toast.type === 'error'
-              ? 'border-red-300 bg-red-50 text-red-800'
-              : 'border-emerald-300 bg-emerald-50 text-emerald-800'
-          }`}
+          className={`fixed right-5 bottom-5 z-50 flex items-center gap-3 rounded-xl border px-4 py-3 text-xs font-semibold shadow-xl ${toast.type === 'error'
+            ? 'border-red-300 bg-red-50 text-red-800'
+            : 'border-emerald-300 bg-emerald-50 text-emerald-800'
+            }`}
         >
           <span
-            className={`h-2 w-2 rounded-full ${
-              toast.type === 'error' ? 'bg-red-600' : 'bg-emerald-600'
-            }`}
+            className={`h-2 w-2 rounded-full ${toast.type === 'error' ? 'bg-red-600' : 'bg-emerald-600'
+              }`}
           />
           <span>{toast.message}</span>
           <button
