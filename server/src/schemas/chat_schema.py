@@ -33,6 +33,8 @@ class TicketConfirmRequest(BaseModel):
     title: str = Field(min_length=3, max_length=255)
     description: str = Field(min_length=5, max_length=1000)
     category: Literal["Hardware", "Software", "Network", "Other"]
+    image_url: str | None = Field(default=None, max_length=2048)
+    image_urls: list[str] | None = None
 
 
 class TicketConfirmResponse(BaseModel):
@@ -73,3 +75,6 @@ class ChatMessageResponse(BaseModel):
     ai_message: ChatResponse
     sources: list[ChatSource] = Field(default_factory=list)
     pending_ticket: PendingTicketProposal | None = None
+    ticket_offered: bool = False
+    draft_action: Literal["none", "create", "update", "cancel", "submit"] = "none"
+    ticket: dict | None = None
