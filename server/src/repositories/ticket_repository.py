@@ -1,5 +1,6 @@
 import json
 
+from sqlalchemy import select, func, case, asc, desc
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
@@ -80,14 +81,18 @@ class TicketRepository:
         )
 
     def get_all_tickets(
-        self,
-        status: str | None = None,
-        priority: str | None = None,
-        category: str | None = None,
+    self,
+    status: str | None = None,
+    priority: str | None = None,
+    category: str | None = None,
+    raised_by: int | None = None,
+    sort_by: str = "created_at",
+    sort_order: str = "desc",
     ) -> list[Ticket]:
 
         query = select(Ticket)
 
+        # Existing filters
         if status:
             query = query.where(Ticket.status == status)
 
@@ -97,7 +102,52 @@ class TicketRepository:
         if category:
             query = query.where(Ticket.category == category)
 
-        query = query.order_by(Ticket.created_at.desc())
+        # NEW: Filter by user ID
+        if raised_by is not None:
+            query = query.where(Ticket.created_by == raised_by)
+
+        # NEW: Custom status ordering
+        status_order = case(
+        (Ticket.status == "Open", 1),
+        (Ticket.status == "In Progress", 2),
+        (Ticket.status == "Hold", 3),
+        (Ticket.status == "Resolved", 4),
+        (Ticket.status == "Closed", 5),
+        else_=6,
+        )
+
+        # NEW: Custom priority ordering
+        priority_order = case(
+        (Ticket.priority == "Low", 1),
+        (Ticket.priority == "Medium", 2),
+        (Ticket.priority == "High", 3),
+        else_=4,
+        )
+
+        # NEW: Available sorting options
+        sort_columns = {
+        "ticket_id": Ticket.ticket_id,
+        "status": status_order,
+        "priority": priority_order,
+        "created_at": Ticket.created_at,
+        }
+
+        sort_column = sort_columns.get(
+        sort_by,
+        Ticket.created_at,
+        )
+
+        # Apply ascending or descending sorting
+        if sort_order == "asc":
+            query = query.order_by(
+            asc(sort_column),
+            Ticket.ticket_id.asc(),
+        )
+        else:
+            query = query.order_by(
+            desc(sort_column),
+            Ticket.ticket_id.desc(),
+        )
 
         return list(self.db.scalars(query).all())
 
