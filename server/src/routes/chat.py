@@ -29,7 +29,7 @@ from src.agent.helpdesk_agent import invoke_helpdesk_agent
 from src.tools.tickets_tools import create_ticket_tool
 from src.routes.user import get_current_user
 from src.helper.rag_sources_ext import extract_rag_sources
- from src.guardrails.llm_guardrails import (
+from src.guardrails.llm_guardrails import (
     MAX_QUERY_WORDS,
     contains_source_code,
     contains_sensitive_information,
