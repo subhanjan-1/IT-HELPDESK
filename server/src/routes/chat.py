@@ -323,30 +323,42 @@ def create_message(
             detail="AI assistant is temporarily unavailable",
         )
 
-    # 6. Save AI response with authentic RAG sources
-    try:
-        ai_message = repository.create_chat(
+    # 6. Save AI response with authentic RAG sources (skip intermediate text on draft submit)
+    if draft_action == "submit":
+        ai_message_response = ChatResponse(
+            id=0,
+            chat_content=answer,
             session_id=session_id,
             user_id=current_user.id,
-            content=answer,
             role=ChatRole.AI,
-            sources=[source.model_dump() for source in sources],
+            doc_link=None,
+            sources=[],
         )
-    except Exception:
-        db.rollback()
-        logger.exception(
-            "Failed to save AI response for session %s",
-            session_id,
-        )
-        raise HTTPException(
-            status_code=500,
-            detail="Failed to save AI response",
-        )
+    else:
+        try:
+            ai_message = repository.create_chat(
+                session_id=session_id,
+                user_id=current_user.id,
+                content=answer,
+                role=ChatRole.AI,
+                sources=[source.model_dump() for source in sources],
+            )
+        except Exception:
+            db.rollback()
+            logger.exception(
+                "Failed to save AI response for session %s",
+                session_id,
+            )
+            raise HTTPException(
+                status_code=500,
+                detail="Failed to save AI response",
+            )
+        ai_message_response = ChatResponse.model_validate(ai_message)
 
     # 7. Return structured response
     return ChatMessageResponse(
         user_message=ChatResponse.model_validate(user_message),
-        ai_message=ChatResponse.model_validate(ai_message),
+        ai_message=ai_message_response,
         sources=sources,
         pending_ticket=pending_ticket,
         ticket_offered=ticket_offered,
