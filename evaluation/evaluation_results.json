@@ -1,0 +1,423 @@
+{
+    "total_questions": 20,
+    "top_k": 5,
+    "recall_at_5": 0.9583,
+    "hit_rate_at_5": 1.0,
+    "mrr": 0.8917,
+    "results": [
+        {
+            "question_no": 1,
+            "question": "An employee raised a critical issue, but nobody has responded yet. How can they determine when support should respond?",
+            "expected_document_ids": [
+                "1"
+            ],
+            "retrieved_document_ids": [
+                "11",
+                "1",
+                "4",
+                "6",
+                "1"
+            ],
+            "relevant_found": [
+                "1"
+            ],
+            "recall_at_5": 1.0,
+            "hit_at_5": 1,
+            "reciprocal_rank": 0.5
+        },
+        {
+            "question_no": 2,
+            "question": "A support request has been pending for a long time. What process should be followed to move it forward?",
+            "expected_document_ids": [
+                "1"
+            ],
+            "retrieved_document_ids": [
+                "1",
+                "1",
+                "1",
+                "8",
+                "1"
+            ],
+            "relevant_found": [
+                "1"
+            ],
+            "recall_at_5": 1.0,
+            "hit_at_5": 1,
+            "reciprocal_rank": 1.0
+        },
+        {
+            "question_no": 3,
+            "question": "My company laptop has become extremely slow and frequently shuts down. What should I do?",
+            "expected_document_ids": [
+                "2"
+            ],
+            "retrieved_document_ids": [
+                "2",
+                "2",
+                "2",
+                "2",
+                "2"
+            ],
+            "relevant_found": [
+                "2"
+            ],
+            "recall_at_5": 1.0,
+            "hit_at_5": 1,
+            "reciprocal_rank": 1.0
+        },
+        {
+            "question_no": 4,
+            "question": "An employee needs a specialized application that is not installed on their computer. How should they obtain it?",
+            "expected_document_ids": [
+                "3"
+            ],
+            "retrieved_document_ids": [
+                "3",
+                "3",
+                "3",
+                "3",
+                "3"
+            ],
+            "relevant_found": [
+                "3"
+            ],
+            "recall_at_5": 1.0,
+            "hit_at_5": 1,
+            "reciprocal_rank": 1.0
+        },
+        {
+            "question_no": 5,
+            "question": "I am working from home and my internet works, but internal company applications are inaccessible. What should I check?",
+            "expected_document_ids": [
+                "4"
+            ],
+            "retrieved_document_ids": [
+                "7",
+                "4",
+                "4",
+                "4",
+                "4"
+            ],
+            "relevant_found": [
+                "4"
+            ],
+            "recall_at_5": 1.0,
+            "hit_at_5": 1,
+            "reciprocal_rank": 0.5
+        },
+        {
+            "question_no": 6,
+            "question": "An employee is unable to complete the additional verification step during sign-in. What should they do?",
+            "expected_document_ids": [
+                "5"
+            ],
+            "retrieved_document_ids": [
+                "5",
+                "5",
+                "5",
+                "5",
+                "4"
+            ],
+            "relevant_found": [
+                "5"
+            ],
+            "recall_at_5": 1.0,
+            "hit_at_5": 1,
+            "reciprocal_rank": 1.0
+        },
+        {
+            "question_no": 7,
+            "question": "A team accidentally deleted important project files. What options are available to recover the information?",
+            "expected_document_ids": [
+                "6"
+            ],
+            "retrieved_document_ids": [
+                "6",
+                "6",
+                "6",
+                "6",
+                "6"
+            ],
+            "relevant_found": [
+                "6"
+            ],
+            "recall_at_5": 1.0,
+            "hit_at_5": 1,
+            "reciprocal_rank": 1.0
+        },
+        {
+            "question_no": 8,
+            "question": "Employees in one section of the office repeatedly lose connectivity while other areas work normally. What should they do?",
+            "expected_document_ids": [
+                "7"
+            ],
+            "retrieved_document_ids": [
+                "7",
+                "7",
+                "7",
+                "7",
+                "4"
+            ],
+            "relevant_found": [
+                "7"
+            ],
+            "recall_at_5": 1.0,
+            "hit_at_5": 1,
+            "reciprocal_rank": 1.0
+        },
+        {
+            "question_no": 9,
+            "question": "I received a message asking me to urgently verify my credentials through an unfamiliar link. How should I respond?",
+            "expected_document_ids": [
+                "8"
+            ],
+            "retrieved_document_ids": [
+                "8",
+                "8",
+                "8",
+                "8",
+                "5"
+            ],
+            "relevant_found": [
+                "8"
+            ],
+            "recall_at_5": 1.0,
+            "hit_at_5": 1,
+            "reciprocal_rank": 1.0
+        },
+        {
+            "question_no": 10,
+            "question": "A shared office printer accepts jobs but produces no output. What troubleshooting steps should be followed?",
+            "expected_document_ids": [
+                "9"
+            ],
+            "retrieved_document_ids": [
+                "9",
+                "12",
+                "9",
+                "9",
+                "9"
+            ],
+            "relevant_found": [
+                "9"
+            ],
+            "recall_at_5": 1.0,
+            "hit_at_5": 1,
+            "reciprocal_rank": 1.0
+        },
+        {
+            "question_no": 11,
+            "question": "An employee wants to access corporate information using their personal smartphone. What conditions should be satisfied?",
+            "expected_document_ids": [
+                "10"
+            ],
+            "retrieved_document_ids": [
+                "10",
+                "10",
+                "10",
+                "10",
+                "10"
+            ],
+            "relevant_found": [
+                "10"
+            ],
+            "recall_at_5": 1.0,
+            "hit_at_5": 1,
+            "reciprocal_rank": 1.0
+        },
+        {
+            "question_no": 12,
+            "question": "Several business-critical systems suddenly became unavailable to many employees. How should the incident be handled?",
+            "expected_document_ids": [
+                "11"
+            ],
+            "retrieved_document_ids": [
+                "4",
+                "11",
+                "11",
+                "11",
+                "11"
+            ],
+            "relevant_found": [
+                "11"
+            ],
+            "recall_at_5": 1.0,
+            "hit_at_5": 1,
+            "reciprocal_rank": 0.5
+        },
+        {
+            "question_no": 13,
+            "question": "A new employee joins the organization tomorrow. What technology-related preparations should be completed?",
+            "expected_document_ids": [
+                "12"
+            ],
+            "retrieved_document_ids": [
+                "12",
+                "12",
+                "12",
+                "12",
+                "12"
+            ],
+            "relevant_found": [
+                "12"
+            ],
+            "recall_at_5": 1.0,
+            "hit_at_5": 1,
+            "reciprocal_rank": 1.0
+        },
+        {
+            "question_no": 14,
+            "question": "A remote employee cannot access internal resources and is also unable to complete account verification. Which policies should be consulted?",
+            "expected_document_ids": [
+                "4",
+                "5"
+            ],
+            "retrieved_document_ids": [
+                "4",
+                "5",
+                "4",
+                "4",
+                "4"
+            ],
+            "relevant_found": [
+                "4",
+                "5"
+            ],
+            "recall_at_5": 1.0,
+            "hit_at_5": 1,
+            "reciprocal_rank": 1.0
+        },
+        {
+            "question_no": 15,
+            "question": "An employee received a suspicious email on their personal phone used for work. Which security guidelines are relevant?",
+            "expected_document_ids": [
+                "10",
+                "8"
+            ],
+            "retrieved_document_ids": [
+                "10",
+                "10",
+                "8",
+                "8",
+                "10"
+            ],
+            "relevant_found": [
+                "10",
+                "8"
+            ],
+            "recall_at_5": 1.0,
+            "hit_at_5": 1,
+            "reciprocal_rank": 1.0
+        },
+        {
+            "question_no": 16,
+            "question": "A company laptop is damaged and the employee needs a replacement urgently. Which policies explain the hardware process and support request handling?",
+            "expected_document_ids": [
+                "1",
+                "2"
+            ],
+            "retrieved_document_ids": [
+                "2",
+                "2",
+                "2",
+                "2",
+                "2"
+            ],
+            "relevant_found": [
+                "2"
+            ],
+            "recall_at_5": 0.5,
+            "hit_at_5": 1,
+            "reciprocal_rank": 1.0
+        },
+        {
+            "question_no": 17,
+            "question": "A newly joined employee needs access to approved software and company accounts. Which documents describe these requirements?",
+            "expected_document_ids": [
+                "12",
+                "3",
+                "5"
+            ],
+            "retrieved_document_ids": [
+                "8",
+                "10",
+                "12",
+                "5",
+                "5"
+            ],
+            "relevant_found": [
+                "12",
+                "5"
+            ],
+            "recall_at_5": 0.6667,
+            "hit_at_5": 1,
+            "reciprocal_rank": 0.3333
+        },
+        {
+            "question_no": 18,
+            "question": "An office-wide network failure is affecting multiple employees. Which documents explain network troubleshooting and major incident handling?",
+            "expected_document_ids": [
+                "11",
+                "7"
+            ],
+            "retrieved_document_ids": [
+                "11",
+                "11",
+                "7",
+                "7",
+                "11"
+            ],
+            "relevant_found": [
+                "11",
+                "7"
+            ],
+            "recall_at_5": 1.0,
+            "hit_at_5": 1,
+            "reciprocal_rank": 1.0
+        },
+        {
+            "question_no": 19,
+            "question": "A departing employee has company data stored on a personal device. Which policies should guide the offboarding and data protection process?",
+            "expected_document_ids": [
+                "10",
+                "12"
+            ],
+            "retrieved_document_ids": [
+                "10",
+                "10",
+                "12",
+                "10",
+                "10"
+            ],
+            "relevant_found": [
+                "10",
+                "12"
+            ],
+            "recall_at_5": 1.0,
+            "hit_at_5": 1,
+            "reciprocal_rank": 1.0
+        },
+        {
+            "question_no": 20,
+            "question": "A business-critical file was lost during a major system outage. Which procedures cover recovery and incident escalation?",
+            "expected_document_ids": [
+                "11",
+                "6"
+            ],
+            "retrieved_document_ids": [
+                "11",
+                "11",
+                "6",
+                "6",
+                "11"
+            ],
+            "relevant_found": [
+                "11",
+                "6"
+            ],
+            "recall_at_5": 1.0,
+            "hit_at_5": 1,
+            "reciprocal_rank": 1.0
+        }
+    ]
+}
