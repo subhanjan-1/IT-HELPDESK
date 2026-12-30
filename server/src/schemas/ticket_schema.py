@@ -65,3 +65,19 @@ class TicketStatsResponse(BaseModel):
     hold: int = 0
     resolved: int
     closed: int
+
+
+class TicketLogResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    log_id: int
+    ticket_id: int
+    from_status: str | None = None
+    to_status: str
+    changed_by: int | None = None
+    changed_by_username: str | None = Field(
+        default=None,
+        validation_alias=AliasPath("actor", "username"),
+    )
+    note: str | None = None
+    created_at: datetime

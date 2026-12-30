@@ -22,6 +22,30 @@ _SINGLE_LINE_CODE_PATTERN = re.compile(
     r"[\w.]+(?:\s*(?:==|!=|<=|>=|<|>)\s*[\w.'\"]+)?)\s*[:{].*"
     r")\s*$"
 )
+_PHONE_NUMBER_PATTERN = re.compile(
+    r"(?<!\w)(?:\+\d{1,3}[ .-]?)?(?:\(?\d{2,4}\)?[ .-]?)"
+    r"\d{3,4}[ .-]?\d{3,4}(?!\w)"
+)
+_CONNECTION_STRING_PATTERN = re.compile(
+    r"\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis|rediss|"
+    r"amqp|amqps|sqlserver|mssql)://\S+|\bjdbc:[^\s]+",
+    re.IGNORECASE,
+)
+_CREDENTIAL_PATTERN = re.compile(
+    r"\b(?:api[\s_-]?key|access[\s_-]?token|refresh[\s_-]?token|"
+    r"auth[\s_-]?token|client[\s_-]?secret|secret[\s_-]?key|"
+    r"account[\s_-]?key|password|passwd)"
+    r"\s*[:=]\s*[\"']?[^\s\"'`,;]{4,}",
+    re.IGNORECASE,
+)
+_BEARER_TOKEN_PATTERN = re.compile(
+    r"\bBearer\s+[A-Za-z0-9._~+/=-]{8,}",
+    re.IGNORECASE,
+)
+_KNOWN_TOKEN_PATTERN = re.compile(
+    r"\b(?:AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|"
+    r"AIza[0-9A-Za-z_-]{30,}|sk-[A-Za-z0-9_-]{16,})\b"
+)
 
 
 def is_query_valid(query: str) -> bool:
@@ -49,3 +73,24 @@ def contains_source_code(query: str) -> bool:
     return len(code_like_lines) >= 2 or bool(
         _SINGLE_LINE_CODE_PATTERN.fullmatch(query.strip())
     )
+
+
+def contains_sensitive_information(query: str) -> bool:
+    """Detect likely phone numbers, connection strings, credentials, or tokens."""
+    if not isinstance(query, str) or not query.strip():
+        return False
+
+    if (
+        _CONNECTION_STRING_PATTERN.search(query)
+        or _CREDENTIAL_PATTERN.search(query)
+        or _BEARER_TOKEN_PATTERN.search(query)
+        or _KNOWN_TOKEN_PATTERN.search(query)
+    ):
+        return True
+
+    for match in _PHONE_NUMBER_PATTERN.finditer(query):
+        digit_count = sum(character.isdigit() for character in match.group())
+        if digit_count >= 9:
+            return True
+
+    return False

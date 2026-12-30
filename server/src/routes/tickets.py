@@ -15,6 +15,7 @@ from src.schemas.ticket_schema import (
     TicketCreate,
     TicketCreateRequest,
     TicketHoldResponse,
+    TicketLogResponse,
     TicketUpdate,
     TicketResponse,
     TicketStatsResponse,
@@ -240,17 +241,35 @@ def respond_to_hold_ticket(
 @router.get(
     "",
     response_model=ApiResponse[list[TicketResponse]],
-    summary="ADMIN - View All Tickets / Filter Tickets",
+    summary="ADMIN - View, Filter and Sort Tickets",
     tags=["Admin Tickets"],
 )
 def get_all_tickets(
     status_filter: Literal[
         "Open", "In Progress", "Hold", "Resolved", "Closed"
     ] | None = None,
-    priority: Literal["Low", "Medium", "High"] | None = None,
+
+    priority: Literal[
+        "Low", "Medium", "High"
+    ] | None = None,
+
     category: Literal[
         "Hardware", "Software", "Network", "Other"
     ] | None = None,
+
+    raised_by: int | None = None,
+
+    sort_by: Literal[
+        "ticket_id",
+        "status",
+        "priority",
+        "created_at",
+    ] = "created_at",
+
+    sort_order: Literal[
+        "asc", "desc"
+    ] = "desc",
+
     admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
@@ -261,6 +280,9 @@ def get_all_tickets(
         status=status_filter,
         priority=priority,
         category=category,
+        raised_by=raised_by,
+        sort_by=sort_by,
+        sort_order=sort_order,
     )
 
     return ApiResponse(
@@ -271,7 +293,6 @@ def get_all_tickets(
             for ticket in tickets
         ],
     )
-
 
 # ADMIN: TICKET DASHBOARD
 
@@ -326,10 +347,51 @@ def update_ticket(
     updated_ticket = repository.update_ticket(
         ticket=ticket,
         data=data,
+        changed_by=admin.id,
     )
 
     return ApiResponse(
         success=True,
         message="Ticket updated successfully",
         data=TicketResponse.model_validate(updated_ticket),
+    )
+
+
+# GET ALL STATUS LOGS FOR A TICKET (ADMIN OR OWNER)
+
+@router.get(
+    "/{ticket_id}/logs",
+    response_model=ApiResponse[list[TicketLogResponse]],
+    summary="Get Ticket Status Logs",
+    tags=["Admin Tickets", "User Tickets"],
+)
+def get_ticket_logs(
+    ticket_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+
+    repository = TicketRepository(db)
+
+    ticket = repository.get_by_id(ticket_id)
+
+    if ticket is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Ticket not found",
+        )
+
+    is_admin = getattr(current_user.role, "value", current_user.role) == "admin"
+    if not is_admin and ticket.created_by != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to view logs for this ticket",
+        )
+
+    logs = repository.get_ticket_logs(ticket_id)
+
+    return ApiResponse(
+        success=True,
+        message="Ticket logs fetched successfully",
+        data=[TicketLogResponse.model_validate(log) for log in logs],
     )
