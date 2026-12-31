@@ -25,7 +25,7 @@ from src.schemas.chat_schema import (
     TicketConfirmResponse,
 )
 
-from src.agent.helpdesk_agent import helpdesk_agent
+from src.agent.helpdesk_agent import helpdesk_agent, invoke_helpdesk_agent
 from src.tools.tickets_tools import create_ticket_tool
 from src.routes.user import get_current_user
 from src.helper.rag_sources_ext import extract_rag_sources
@@ -254,18 +254,15 @@ def create_message(
         )
 
     try:
-        result = helpdesk_agent.invoke(
-            {
-                "messages": history
-                + [
-                    {
-                        "role": "user",
-                        "content": user_turn_content,
-                    }
-                ]
-            },
-            config={"callbacks": [AgentCallback()]},
-        )
+        result = invoke_helpdesk_agent(
+                    messages=history
+                    + [
+                        {
+                            "role": "user",
+                            "content": user_turn_content,
+                        }
+                    ]
+                )
 
         structured = result.get("structured_response")
         sources = extract_rag_sources(result.get("messages", []))
@@ -287,19 +284,6 @@ def create_message(
             pending_ticket = None
             ticket_offered = False
 
-        if draft_action == "submit" and draft_context is not None:
-            ticket_result = create_ticket_tool.invoke(
-                {
-                    "title": draft_context.title.strip(),
-                    "description": draft_context.description.strip(),
-                    "category": draft_context.category,
-                    "user_id": current_user.id,
-                }
-            )
-            if not ticket_result.get("success"):
-                raise RuntimeError("Ticket creation was unsuccessful")
-
-            ticket = ticket_result["data"]
  
         if draft_action == "submit":
             pending_ticket = None

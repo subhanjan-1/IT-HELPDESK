@@ -5,27 +5,27 @@ from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 from langchain.agents import create_agent
 from langchain_google_genai import ChatGoogleGenerativeAI
- 
+
 from src.config.db_config import BASE_DIR
 from src.schemas.chat_schema import PendingTicketProposal
 from src.tools.rag_tools import search_knowledge_base
- 
- 
+from src.callbacks.agent_callback import AgentCallback
+
 load_dotenv(BASE_DIR / ".env")
- 
- 
+
+
 # Unified Gemini model
 llm = ChatGoogleGenerativeAI(
     model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
     temperature=0,
 )
- 
- 
+
+
 class AgentResponse(BaseModel):
     answer: str = Field(
         description="Helpful, concise, natural response to display to the employee."
     )
- 
+
     ticket_offered: bool = Field(
         default=False,
         description=(
@@ -34,7 +34,7 @@ class AgentResponse(BaseModel):
             "is missing or troubleshooting did not help)."
         ),
     )
- 
+
     draft_action: Literal["none", "create", "update", "cancel", "submit"] = Field(
         default="none",
         description=(
@@ -47,7 +47,7 @@ class AgentResponse(BaseModel):
             "'none' otherwise."
         ),
     )
- 
+
     pending_ticket: PendingTicketProposal | None = Field(
         default=None,
         description=(
@@ -55,8 +55,8 @@ class AgentResponse(BaseModel):
             "Leave null when draft_action is 'none', 'cancel', or 'submit'."
         ),
     )
- 
- 
+
+
 # Unified agent instructions
 SYSTEM_PROMPT = """
 You are ResolveIQ, an IT Helpdesk Assistant. Help employees resolve issues
@@ -124,8 +124,8 @@ Ticket Draft Rules:
     confirmation message for it already appears in the conversation history.
     Keep answers concise & natural.
 """
- 
- 
+
+
 # Single unified LangChain agent
 helpdesk_agent = create_agent(
     model=llm,
@@ -133,15 +133,16 @@ helpdesk_agent = create_agent(
     system_prompt=SYSTEM_PROMPT,
     response_format=AgentResponse,
 )
- 
- 
+
+
 # Static fallback when Gemini or the agent fails
 def invoke_helpdesk_agent(messages):
     try:
-        return helpdesk_agent.invoke({
-            "messages": messages
-        })
- 
+        return helpdesk_agent.invoke(
+            {"messages": messages},
+            config={"callbacks": [AgentCallback()]},
+        )
+
     except Exception:
         fallback = AgentResponse(
             answer=(
@@ -154,9 +155,8 @@ def invoke_helpdesk_agent(messages):
             draft_action="none",
             pending_ticket=None,
         )
- 
+
         return {
             "structured_response": fallback,
             "messages": [],
         }
- 
