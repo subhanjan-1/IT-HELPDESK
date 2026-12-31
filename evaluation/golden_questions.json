@@ -1,0 +1,82 @@
+[
+  {
+    "question": "An employee raised a critical issue, but nobody has responded yet. How can they determine when support should respond?",
+    "relevant_document_ids": ["1"]
+  },
+  {
+    "question": "A support request has been pending for a long time. What process should be followed to move it forward?",
+    "relevant_document_ids": ["1"]
+  },
+  {
+    "question": "My company laptop has become extremely slow and frequently shuts down. What should I do?",
+    "relevant_document_ids": ["2"]
+  },
+  {
+    "question": "An employee needs a specialized application that is not installed on their computer. How should they obtain it?",
+    "relevant_document_ids": ["3"]
+  },
+  {
+    "question": "I am working from home and my internet works, but internal company applications are inaccessible. What should I check?",
+    "relevant_document_ids": ["4"]
+  },
+  {
+    "question": "An employee is unable to complete the additional verification step during sign-in. What should they do?",
+    "relevant_document_ids": ["5"]
+  },
+  {
+    "question": "A team accidentally deleted important project files. What options are available to recover the information?",
+    "relevant_document_ids": ["6"]
+  },
+  {
+    "question": "Employees in one section of the office repeatedly lose connectivity while other areas work normally. What should they do?",
+    "relevant_document_ids": ["7"]
+  },
+  {
+    "question": "I received a message asking me to urgently verify my credentials through an unfamiliar link. How should I respond?",
+    "relevant_document_ids": ["8"]
+  },
+  {
+    "question": "A shared office printer accepts jobs but produces no output. What troubleshooting steps should be followed?",
+    "relevant_document_ids": ["9"]
+  },
+  {
+    "question": "An employee wants to access corporate information using their personal smartphone. What conditions should be satisfied?",
+    "relevant_document_ids": ["10"]
+  },
+  {
+    "question": "Several business-critical systems suddenly became unavailable to many employees. How should the incident be handled?",
+    "relevant_document_ids": ["11"]
+  },
+  {
+    "question": "A new employee joins the organization tomorrow. What technology-related preparations should be completed?",
+    "relevant_document_ids": ["12"]
+  },
+  {
+    "question": "A remote employee cannot access internal resources and is also unable to complete account verification. Which policies should be consulted?",
+    "relevant_document_ids": ["4", "5"]
+  },
+  {
+    "question": "An employee received a suspicious email on their personal phone used for work. Which security guidelines are relevant?",
+    "relevant_document_ids": ["8", "10"]
+  },
+  {
+    "question": "A company laptop is damaged and the employee needs a replacement urgently. Which policies explain the hardware process and support request handling?",
+    "relevant_document_ids": ["1", "2"]
+  },
+  {
+    "question": "A newly joined employee needs access to approved software and company accounts. Which documents describe these requirements?",
+    "relevant_document_ids": ["3", "5", "12"]
+  },
+  {
+    "question": "An office-wide network failure is affecting multiple employees. Which documents explain network troubleshooting and major incident handling?",
+    "relevant_document_ids": ["7", "11"]
+  },
+  {
+    "question": "A departing employee has company data stored on a personal device. Which policies should guide the offboarding and data protection process?",
+    "relevant_document_ids": ["10", "12"]
+  },
+  {
+    "question": "A business-critical file was lost during a major system outage. Which procedures cover recovery and incident escalation?",
+    "relevant_document_ids": ["6", "11"]
+  }
+]

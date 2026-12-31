@@ -13,8 +13,8 @@ from src.schemas.response_schema import ApiResponse
 from src.routes.documents import router as documents_router
 from src.routes.chat import router as chat_router
 from src.routes.tickets import router as tickets_router
-
-
+from src.config.logging_config import setup_agent_logging
+setup_agent_logging()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
