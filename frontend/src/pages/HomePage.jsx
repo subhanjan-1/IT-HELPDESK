@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ChatHeader } from '../components/ChatHeader'
+import { Navbar } from '../components/Navbar'
 import { ChatInput } from '../components/ChatInput'
 import { ChatMessage } from '../components/ChatMessage'
 import { ChatSidebar } from '../components/ChatSidebar'
@@ -459,7 +459,8 @@ export function HomePage() {
 
   return (
     <div className="flex h-screen flex-col bg-[#F5F7FA] text-[#0B1628]">
-      <ChatHeader
+      <Navbar
+        variant="dark"
         onCreateTicket={() => {
           setTicketInitialValues(null)
           setTicketModalOpen(true)
