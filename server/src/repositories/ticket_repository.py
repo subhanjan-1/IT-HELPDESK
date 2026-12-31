@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session, selectinload
 from src.models.ticket_model import Ticket
 from src.models.ticket_log_model import TicketLog
 from src.schemas.ticket_schema import TicketCreate, TicketUpdate
+from datetime import datetime, timezone
 
 
 def _parse_image_urls(raw: str | None) -> list[str]:
@@ -164,7 +165,7 @@ class TicketRepository:
         ticket: Ticket,
         data: TicketUpdate,
         changed_by: int | None = None,
-    ) -> Ticket:
+                ) -> Ticket:
 
         old_status = ticket.status
         updates = data.model_dump(exclude_unset=True)
@@ -172,22 +173,59 @@ class TicketRepository:
         for field, value in updates.items():
             setattr(ticket, field, value)
 
-        if data.status == "Hold" and data.resolution_notes and data.resolution_notes.strip():
+        if old_status != ticket.status:
+
+            if ticket.status == "Resolved":
+                ticket.resolved_at = datetime.now(timezone.utc)
+
+                print(
+                    f"[TICKET RESOLVED] "
+                    f"Ticket ID: {ticket.ticket_id} | "
+                    f"Resolved At: {ticket.resolved_at} | "
+                    f"Auto-close after 24 hours"
+                )
+
+            else:
+                ticket.resolved_at = None
+
+            print(
+                f"[TICKET STATUS CHANGED] "
+                f"Ticket ID: {ticket.ticket_id} | "
+                f"{old_status} -> {ticket.status}"
+            )
+
+        if (
+            data.status == "Hold"
+            and data.resolution_notes
+            and data.resolution_notes.strip()
+        ):
             note = data.resolution_notes.strip()
             entry = f"\n\n[Admin Hold]: {note}"
             combined = f"{ticket.description}{entry}"
-            ticket.description = combined[-1000:] if len(combined) > 1000 else combined
+
+            ticket.description = (
+                combined[-1000:]
+                if len(combined) > 1000
+                else combined
+            )
 
         self.db.commit()
         self.db.refresh(ticket)
 
-        if old_status != ticket.status or (data.resolution_notes and data.resolution_notes.strip()):
+        if (
+            old_status != ticket.status
+            or (data.resolution_notes and data.resolution_notes.strip())
+        ):
             self.add_log(
                 ticket_id=ticket.ticket_id,
                 from_status=old_status,
                 to_status=ticket.status,
                 changed_by=changed_by,
-                note=data.resolution_notes.strip() if data.resolution_notes else None,
+                note=(
+                    data.resolution_notes.strip()
+                    if data.resolution_notes
+                    else None
+                ),
             )
 
         return ticket

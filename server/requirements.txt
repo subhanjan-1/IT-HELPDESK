@@ -15,3 +15,4 @@ chromadb
 pymupdf
 azure-storage-blob
 pytest
+APScheduler

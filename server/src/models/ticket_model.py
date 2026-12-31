@@ -69,6 +69,11 @@ class Ticket(Base):
         nullable=False,
     )
 
+    resolved_at: Mapped[datetime | None] = mapped_column(
+    DateTime(timezone=True),
+    nullable=True,
+)
+
     creator = relationship("User")
     logs = relationship(
         "TicketLog",
