@@ -82,6 +82,8 @@ export function UserDashboard() {
   const [holdImages, setHoldImages] = useState([])
   const [holdReplyError, setHoldReplyError] = useState('')
   const [submittingHoldReply, setSubmittingHoldReply] = useState(false)
+  const [unresolvedPopupOpen, setUnresolvedPopupOpen] = useState(false)
+  const [confirmedResolvedIds, setConfirmedResolvedIds] = useState([])
   const [toast, setToast] = useState(null)
   const toastTimerRef = useRef(null)
 
@@ -119,6 +121,30 @@ export function UserDashboard() {
   useEffect(() => {
     if (token) fetchMyTickets()
   }, [token, fetchMyTickets])
+
+  const hasResolvedTickets = tickets.some((t) => t.status === 'Resolved')
+
+  useEffect(() => {
+    if (!token || !hasResolvedTickets) return
+    const timer = setInterval(async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/tickets/my`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        const body = await res.json().catch(() => ({}))
+        if (!res.ok || !Array.isArray(body?.data)) return
+        setTickets(body.data)
+        setSelectedTicket((prev) => {
+          if (!prev) return null
+          const latest = body.data.find((t) => t.ticket_id === prev.ticket_id)
+          return latest ? { ...prev, ...latest } : prev
+        })
+      } catch {
+        // Ignore transient polling errors
+      }
+    }, 30000)
+    return () => clearInterval(timer)
+  }, [token, hasResolvedTickets])
 
   const handleCreateTicket = async (payload) => {
     setSubmittingTicket(true)
@@ -548,9 +574,56 @@ export function UserDashboard() {
                       )}
 
                       {viewingStep === 'Resolved' && (
-                        <p className="whitespace-pre-wrap leading-relaxed text-[#475D7A]">
-                          {selectedTicket.resolution_notes || 'Marked as resolved by IT Support.'}
-                        </p>
+                        <div className="space-y-2.5">
+                          <p className="whitespace-pre-wrap leading-relaxed text-[#475D7A]">
+                            {selectedTicket.resolution_notes || 'Marked as resolved by IT Support.'}
+                          </p>
+                          {selectedTicket.status === 'Resolved' && (
+                            <p className="text-[11px] font-medium text-emerald-700">
+                              {selectedTicket.resolved_at
+                                ? `Resolved on ${formatDate(selectedTicket.resolved_at)} · `
+                                : ''}
+                              This ticket will automatically close after the resolution period.
+                            </p>
+                          )}
+                          {selectedTicket.status === 'Resolved' && (
+                            confirmedResolvedIds.includes(selectedTicket.ticket_id) ? (
+                              <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11.5px] font-medium text-emerald-800">
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                                <span>Thanks for confirming! Your ticket will close automatically.</span>
+                              </div>
+                            ) : (
+                              <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-emerald-200 bg-white px-3 py-2.5">
+                                <p className="text-xs font-semibold text-[#0B1628]">
+                                  Is your issue resolved?
+                                </p>
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setConfirmedResolvedIds((prev) =>
+                                        prev.includes(selectedTicket.ticket_id)
+                                          ? prev
+                                          : [...prev, selectedTicket.ticket_id]
+                                      )
+                                      showToast('Glad your issue is resolved! This ticket will close automatically.', 'success')
+                                    }}
+                                    className="rounded-lg bg-emerald-600 px-3.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-emerald-700"
+                                  >
+                                    Yes
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setUnresolvedPopupOpen(true)}
+                                    className="rounded-lg border border-red-300 bg-red-50 px-3.5 py-1.5 text-[11px] font-semibold text-red-700 transition hover:bg-red-100"
+                                  >
+                                    No
+                                  </button>
+                                </div>
+                              </div>
+                            )
+                          )}
+                        </div>
                       )}
 
                       {viewingStep === 'Closed' && (
@@ -764,6 +837,52 @@ export function UserDashboard() {
           </div>
         )
       })()}
+
+      {unresolvedPopupOpen && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#07101F]/70 px-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="unresolved-popup-title"
+          onClick={() => setUnresolvedPopupOpen(false)}
+        >
+          <div
+            className="w-full max-w-md overflow-hidden rounded-2xl border border-[#E2E7EE] bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="border-b border-[#E2E7EE] bg-gradient-to-r from-[#07101F] via-[#0B1628] to-[#1B3A63] px-5 py-4 text-white">
+              <h3 id="unresolved-popup-title" className="text-sm font-semibold">
+                Issue Still Not Resolved?
+              </h3>
+            </div>
+            <div className="p-5 text-xs leading-relaxed text-[#334155]">
+              Please contact your <strong className="text-[#0B1628]">IT Administrator</strong> for
+              further assistance, or create a new support ticket so our team can follow up.
+            </div>
+            <div className="flex items-center justify-end gap-2 border-t border-[#E2E7EE] bg-[#F8FAFC] px-5 py-3">
+              <button
+                type="button"
+                onClick={() => setUnresolvedPopupOpen(false)}
+                className="rounded-lg border border-[#CBD5E1] bg-white px-4 py-1.5 text-xs font-medium text-[#475D7A] transition hover:bg-[#F1F5F9]"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setUnresolvedPopupOpen(false)
+                  closeTicketModal()
+                  setTicketModalOpen(true)
+                }}
+                className="inline-flex items-center gap-1 rounded-lg bg-[#0B1628] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1B3A63]"
+              >
+                <span aria-hidden="true">+</span>
+                <span>Create Ticket</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {toast && (
         <div

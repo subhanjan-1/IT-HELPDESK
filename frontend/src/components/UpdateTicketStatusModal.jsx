@@ -95,9 +95,14 @@ export function UpdateTicketStatusModal({ ticket, onClose, onSave, submitting = 
     }
   }
   const hasHoldThread = ticket.status === 'Hold' || threadMessages.length > 0
+  const isClosed = ticket.status === 'Closed'
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (isClosed) {
+      onClose()
+      return
+    }
     setError('')
     try {
       await onSave(ticket.ticket_id, status, resolutionNotes.trim() || null)
@@ -159,6 +164,15 @@ export function UpdateTicketStatusModal({ ticket, onClose, onSave, submitting = 
               <strong className="text-[#0B1628]">By:</strong> {ticket.created_by_username}
             </span>
           </div>
+
+          {ticket.status === 'Resolved' && ticket.resolved_at && (
+            <div className="mb-2.5 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-medium text-emerald-800">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+              <span>
+                Resolved on {new Date(ticket.resolved_at).toLocaleString()} · Will auto-close automatically.
+              </span>
+            </div>
+          )}
 
           <div className="mb-2.5 rounded-lg border border-[#E2E7EE] bg-[#F8FAFC] px-3 py-2">
             <div className="mb-1 flex items-center justify-between gap-2">
@@ -322,18 +336,27 @@ export function UpdateTicketStatusModal({ ticket, onClose, onSave, submitting = 
 
             <div>
               <p className="mb-2 text-xs font-semibold text-[#0B1628]">Select Status</p>
+              {isClosed && (
+                <div className="mb-2 rounded-lg border border-slate-300 bg-slate-100 px-3 py-1.5 text-[11px] font-medium text-slate-700">
+                  This ticket is closed and cannot be moved back to a previous stage.
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
                 {STATUS_OPTIONS.map((option) => {
                   const isSelected = status === option
                   const styles = STATUS_BUTTON_STYLES[option]
+                  const locked = isClosed && option !== 'Closed'
                   return (
                     <button
                       key={option}
                       type="button"
-                      disabled={submitting}
-                      onClick={() => setStatus(option)}
-                      className={`whitespace-nowrap rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition disabled:opacity-60 ${isSelected ? styles.active : styles.idle
-                        }`}
+                      disabled={submitting || isClosed}
+                      onClick={() => {
+                        if (!isClosed) setStatus(option)
+                      }}
+                      className={`whitespace-nowrap rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition disabled:cursor-not-allowed ${
+                        locked ? 'opacity-40' : 'disabled:opacity-60'
+                      } ${isSelected ? styles.active : styles.idle}`}
                     >
                       {option}
                     </button>
@@ -353,11 +376,11 @@ export function UpdateTicketStatusModal({ ticket, onClose, onSave, submitting = 
                 id="resolution-notes"
                 rows={2}
                 maxLength={1000}
-                disabled={submitting}
+                disabled={submitting || isClosed}
                 value={resolutionNotes}
                 onChange={(e) => setResolutionNotes(e.target.value)}
-                placeholder="Add an update, action taken, or resolution note..."
-                className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-1.5 text-xs text-[#0B1628] outline-none transition focus:border-[#1B3A63] disabled:opacity-60"
+                placeholder={isClosed ? 'No further edits allowed on closed tickets.' : 'Add an update, action taken, or resolution note...'}
+                className="w-full rounded-lg border border-[#E2E7EE] bg-white px-3 py-1.5 text-xs text-[#0B1628] outline-none transition focus:border-[#1B3A63] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-70"
               />
               <p className="mt-0.5 text-right text-[10px] text-[#64748B]">
                 {resolutionNotes.length}/1000
@@ -372,18 +395,24 @@ export function UpdateTicketStatusModal({ ticket, onClose, onSave, submitting = 
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-lg border border-[#E2E7EE] bg-white px-4 py-2 text-xs font-medium text-[#475D7A] transition hover:bg-[#F5F7FA] hover:text-[#0B1628] disabled:opacity-60"
+            className={`rounded-lg px-4 py-2 text-xs font-semibold transition disabled:opacity-60 ${
+              isClosed
+                ? 'bg-[#0B1628] text-white hover:bg-[#1B3A63]'
+                : 'border border-[#E2E7EE] bg-white font-medium text-[#475D7A] hover:bg-[#F5F7FA] hover:text-[#0B1628]'
+            }`}
           >
-            Cancel
+            {isClosed ? 'Close' : 'Cancel'}
           </button>
-          <button
-            type="submit"
-            form="update-ticket-form"
-            disabled={submitting}
-            className="rounded-lg bg-[#1B3A63] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#142D4F] disabled:opacity-60"
-          >
-            {submitting ? 'Saving...' : 'Done'}
-          </button>
+          {!isClosed && (
+            <button
+              type="submit"
+              form="update-ticket-form"
+              disabled={submitting}
+              className="rounded-lg bg-[#1B3A63] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#142D4F] disabled:opacity-60"
+            >
+              {submitting ? 'Saving...' : 'Done'}
+            </button>
+          )}
         </div>
       </div>
     </div>
