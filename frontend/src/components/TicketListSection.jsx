@@ -522,15 +522,21 @@ export function TicketListSection({
                           disabled={updatingId === ticket.ticket_id}
                           onClick={() => onEditStatus(ticket)}
                           aria-label={`Edit status for ticket #${ticket.ticket_id}`}
-                          title="Click to edit status and add notes"
+                          title={
+                            ticket.status === 'Closed'
+                              ? 'View closed ticket details'
+                              : 'Click to edit status and add notes'
+                          }
                           className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-0.5 text-xs font-semibold transition hover:opacity-85 disabled:opacity-60 ${STATUS_STYLES[ticket.status] ||
                             'border-[#E2E7EE] bg-[#F5F7FA] text-[#475D7A]'
                             }`}
                         >
                           <span>{ticket.status}</span>
-                          <span aria-hidden="true" className="text-[10px] opacity-75">
-                            ✎
-                          </span>
+                          {ticket.status !== 'Closed' && (
+                            <span aria-hidden="true" className="text-[10px] opacity-75">
+                              ✎
+                            </span>
+                          )}
                         </button>
                       ) : (
                         <span

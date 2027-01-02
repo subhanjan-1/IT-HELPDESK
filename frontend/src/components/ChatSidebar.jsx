@@ -23,7 +23,7 @@ export function ChatSidebar({
         </button>
       </div>
 
-      <div className="flex-1 space-y-6 overflow-y-auto px-3 pb-4">
+      <div className="sidebar-scroll min-h-0 flex-1 space-y-6 overflow-y-auto px-3 pb-4">
         <div>
           <p className="mb-2 px-2 text-[11px] font-semibold tracking-wider text-[#94A3B8] uppercase">
             Recent Chats

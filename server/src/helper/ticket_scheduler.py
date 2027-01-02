@@ -4,6 +4,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from sqlalchemy import select
 
 from src.config.db_config import SessionLocal
+from src.models.ticket_log_model import TicketLog
 from src.models.ticket_model import Ticket
 
 
@@ -34,6 +35,15 @@ def close_resolved_tickets():
         for ticket in tickets:
             ticket.status = "Closed"
             ticket.updated_at = now
+            db.add(
+                TicketLog(
+                    ticket_id=ticket.ticket_id,
+                    from_status="Resolved",
+                    to_status="Closed",
+                    changed_by=None,
+                    note="Auto-closed after resolution period",
+                )
+            )
 
             print(
                 f"[TICKET CLOSED] "

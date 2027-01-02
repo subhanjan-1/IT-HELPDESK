@@ -105,6 +105,44 @@ export function AdminDashboard() {
     if (token) fetchDashboard(sortBy, sortOrder, raisedByFilter)
   }, [token, sortBy, sortOrder, raisedByFilter, fetchDashboard])
 
+  const hasResolvedTickets = tickets.some((t) => t.status === 'Resolved')
+
+  useEffect(() => {
+    if (!token || !hasResolvedTickets) return
+    const timer = setInterval(async () => {
+      try {
+        const headers = { Authorization: `Bearer ${token}` }
+        const params = new URLSearchParams({
+          sort_by: sortBy,
+          sort_order: sortOrder,
+        })
+        if (raisedByFilter && raisedByFilter !== 'All') {
+          params.set('raised_by', String(raisedByFilter))
+        }
+        const [ticketsRes, statsRes] = await Promise.all([
+          fetch(`${API_BASE_URL}/tickets?${params.toString()}`, { headers }),
+          fetch(`${API_BASE_URL}/tickets/stats`, { headers }),
+        ])
+        const [ticketsBody, statsBody] = await Promise.all([
+          ticketsRes.json().catch(() => ({})),
+          statsRes.json().catch(() => ({})),
+        ])
+        if (ticketsRes.ok && Array.isArray(ticketsBody?.data)) {
+          setTickets(ticketsBody.data)
+          setEditingTicket((prev) => {
+            if (!prev) return null
+            const latest = ticketsBody.data.find((t) => t.ticket_id === prev.ticket_id)
+            return latest ? { ...prev, ...latest } : prev
+          })
+        }
+        if (statsRes.ok && statsBody?.data) setStats(statsBody.data)
+      } catch {
+        // Ignore transient polling errors
+      }
+    }, 30000)
+    return () => clearInterval(timer)
+  }, [token, hasResolvedTickets, sortBy, sortOrder, raisedByFilter])
+
   const handleSortChange = (nextSortBy, nextSortOrder) => {
     setSortBy(nextSortBy)
     setSortOrder(nextSortOrder)
