@@ -171,9 +171,9 @@ export function DocumentsPage() {
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-5 py-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">Azure Documents</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-white">Admin Documents</h1>
             <p className="mt-1 text-sm text-[#CBD5E1]">
-              View, upload, and delete knowledge base files hosted on Azure Blob Storage.
+              
             </p>
           </div>
 
